@@ -14,7 +14,7 @@ except:
 def conectar():
     return mysql.connector.connect(host="localhost", user="root", password="", database="alerta_temprana")
 
-# ============ CREAR CUENTA - LA CHIDA CON APROBACIÓN ============
+# ============ CREAR CUENTA - CON APROBACIÓN ============
 CODIGO_DIRECTOR = "DIR2026"
 
 def asegurar_columna_estado():
@@ -421,14 +421,6 @@ GRADOS = cargar_datos_db()
 GRADO_ACTUAL = None; ESTADOS = {}; ESTADOS_INC = {}
 USUARIO_ACTUAL = {"nombre": "", "usuario": "", "rol": "", "grupo": ""}
 
-DOCENTES_RAPIDOS = [
-    ("👩‍🏫  Profa. Ana  •  1° Primaria", "ana.1a", "ANA-1A-2026"),
-    ("👨‍🏫  Profe. Luis  •  2° Primaria", "luis.2b", "LUIS-2B-2026"),
-    ("👩‍🏫  Profa. María  •  3° Primaria", "maria.3a", "MARIA-3A-2026"),
-    ("👨‍🏫  Profe. José  •  4° Primaria", "jose.4a", "JOSE-4A-2026"),
-    ("👨‍🏫  Profe. Pedro  •  5° Primaria", "pedro.5a", "PEDRO-5A-2026"),
-    ("👩‍🏫  Profa. Sofía  •  6° Primaria", "sofia.6a", "SOFIA-6A-2026"),
-]
 
 class AutocompleteEntry(tk.Entry):
     def __init__(self, master, lista_nombres=[], **kw):
@@ -523,10 +515,9 @@ def pantalla_crear_cuenta():
     tk.Label(card, text="Grupo asignado (si eres docente):", bg=BLANCO, font=("Segoe UI", 11), anchor="w").pack(fill="x")
     grupo_var = tk.StringVar(value="1° Primaria")
     ttk.Combobox(card, textvariable=grupo_var, values=["1° Primaria","2° Primaria","3° Primaria","4° Primaria","5° Primaria","6° Primaria"], state="readonly", font=("Segoe UI", 11)).pack(fill="x", ipady=4, pady=5)
-    tk.Label(card, text="Código de Director (solo si elegiste Director):", bg=BLANCO, font=("Segoe UI", 11), anchor="w").pack(fill="x")
+    tk.Label(card, text="Código de autorización (solo para registrar otro Director):", bg=BLANCO, font=("Segoe UI", 11), anchor="w").pack(fill="x")
     e_codigo = tk.Entry(card, font=("Segoe UI", 11), show="•", bg="#FFFBF5", bd=0, highlightthickness=1, highlightbackground="#D9C5A0")
     e_codigo.pack(fill="x", ipady=10, pady=5)
-    tk.Label(card, text="Código para Director: DIR2026 (pídelo al director)", font=("Segoe UI", 8), bg=BLANCO, fg="#8A7A70").pack(pady=2)
     def registrar():
         nombre = e_nombre.get().strip(); usuario = e_usuario.get().strip().lower(); pw = e_pass.get().strip(); pw2 = e_pass2.get().strip()
         rol = rol_var.get(); grupo = grupo_var.get() if rol=="docente" else ""
@@ -537,18 +528,57 @@ def pantalla_crear_cuenta():
             messagebox.showwarning("Contraseña corta", "La contraseña debe tener mínimo 4 caracteres"); return
         if pw != pw2:
             messagebox.showwarning("No coincide", "Las contraseñas no coinciden"); return
-        if rol=="director" and codigo != CODIGO_DIRECTOR:
-            messagebox.showerror("Código incorrecto", "Para crear cuenta de Director necesitas el código secreto.\nPídelo al director."); return
         try:
             con = conectar(); cur = con.cursor()
             cur.execute("SELECT id FROM usuarios WHERE usuario=%s", (usuario,))
             if cur.fetchone():
-                messagebox.showerror("Ya existe", f"El usuario '{usuario}' ya existe. Elige otro."); con.close(); return
-            cur.execute("INSERT INTO usuarios (nombre, usuario, password, rol, grupo_asignado, estado) VALUES (%s,%s,%s,%s,%s,'pendiente')", (nombre, usuario, pw, rol, grupo))
-            con.commit(); con.close()
-            messagebox.showinfo("¡Registrado!", f"Cuenta de {nombre} creada como PENDIENTE ✅\n\nAhora pídele al director que te apruebe en 'Aprobar Cuentas'.\nCuando te apruebe ya podrás entrar con:\nUsuario: {usuario}")
+                messagebox.showerror("Ya existe", f"El usuario '{usuario}' ya existe. Elige otro.")
+                con.close()
+                return
+
+            # La primera cuenta de Director se activa automáticamente.
+            # Así no es necesario que exista una cuenta de Director antes de iniciar.
+            cur.execute("SELECT COUNT(*) FROM usuarios WHERE rol='director'")
+            existe_director = cur.fetchone()[0] > 0
+
+            if rol == "director":
+                if not existe_director:
+                    estado_nuevo = "aprobado"
+                elif codigo != CODIGO_DIRECTOR:
+                    messagebox.showerror(
+                        "Código incorrecto",
+                        "Ya existe una cuenta de Director. Para registrar otro Director necesitas el código de autorización."
+                    )
+                    con.close()
+                    return
+                else:
+                    estado_nuevo = "pendiente"
+            else:
+                estado_nuevo = "pendiente"
+
+            cur.execute(
+                "INSERT INTO usuarios (nombre, usuario, password, rol, grupo_asignado, estado) VALUES (%s,%s,%s,%s,%s,%s)",
+                (nombre, usuario, pw, rol, grupo, estado_nuevo)
+            )
+            con.commit()
+            con.close()
+
+            if rol == "director" and estado_nuevo == "aprobado":
+                mensaje = (
+                    f"La cuenta de Director de {nombre} fue creada correctamente y ya está activa.\\n\\n"
+                    f"Ahora puedes iniciar sesión con el usuario: {usuario}"
+                )
+            else:
+                mensaje = (
+                    f"Cuenta de {nombre} creada como PENDIENTE.\\n\\n"
+                    "El Director debe aprobarla desde la sección 'Aprobar Cuentas'.\\n"
+                    f"Usuario: {usuario}"
+                )
+
+            messagebox.showinfo("Registro completado", mensaje)
             pantalla_login()
-        except Exception as e: messagebox.showerror("Error DB", str(e))
+        except Exception as e:
+            messagebox.showerror("Error DB", str(e))
     tk.Button(card, text="CREAR MI CUENTA", bg="#611232", fg="white", font=("Segoe UI", 12, "bold"), bd=0, pady=12, cursor="hand2", command=registrar).pack(fill="x", pady=12)
     tk.Button(card, text="← Ya tengo cuenta, volver al Login", bg=BEIGE_CLARO, fg=GUINDA, font=("Segoe UI", 10, "bold"), bd=0, pady=10, cursor="hand2", command=pantalla_login).pack(fill="x")
     canvas.bind_all("<MouseWheel>", lambda e: canvas.yview_scroll(int(-1*(e.delta/120)), "units"))
@@ -606,7 +636,6 @@ def pantalla_login():
         btn_ojo.config(text="🙈" if ver_var.get() else "👁️")
     btn_ojo = tk.Button(fila_pass, text="👁️", bg=BEIGE_CLARO, fg=GUINDA, font=("Segoe UI", 12), bd=0, padx=10, cursor="hand2", command=ver_pass)
     btn_ojo.pack(side="right", padx=(5,0), ipady=5)
-    tk.Label(card, text="director / DIR123", font=("Segoe UI", 8), bg=BLANCO, fg=GUINDA).pack(pady=5)
     def entrar_hover(e): btn_entrar.config(bg="#8B1A4A")
     def salir_hover(e): btn_entrar.config(bg="#611232")
     btn_entrar = tk.Button(card, text="ENTRAR  →", bg="#611232", fg="white", font=("Segoe UI", 13, "bold"), bd=0, pady=13, cursor="hand2", command=login)
@@ -614,16 +643,6 @@ def pantalla_login():
     btn_entrar.bind("<Enter>", entrar_hover); btn_entrar.bind("<Leave>", salir_hover)
     tk.Button(card, text="¿No tienes cuenta? Crear cuenta", bg=BLANCO, fg="#611232", font=("Segoe UI", 10, "bold", "underline"), bd=0, cursor="hand2", command=pantalla_crear_cuenta).pack(fill="x", pady=5)
     tk.Frame(card, bg="#EADDC8", height=1).pack(fill="x", pady=10)
-    tk.Label(card, text="Acceso rápido - toca tu nombre:", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 8, "bold")).pack(pady=(2,6))
-    def llenar(u,p):
-        entrada_user.delete(0,"end"); entrada_user.config(fg=GUINDA); entrada_user.insert(0,u)
-        entrada_pass.delete(0,"end"); entrada_pass.insert(0,p)
-    grid = tk.Frame(card, bg=BLANCO); grid.pack(fill="x")
-    for idx, (texto, u, p) in enumerate(DOCENTES_RAPIDOS):
-        f = tk.Frame(grid, bg=BLANCO); f.grid(row=idx//2, column=idx%2, sticky="ew", padx=3, pady=3)
-        grid.columnconfigure(0, weight=1); grid.columnconfigure(1, weight=1)
-        nombre_corto = texto.split("•")[0].strip() if "•" in texto else texto
-        tk.Button(f, text=f"{nombre_corto}\n{u}", bg=BEIGE_CLARO, fg=GUINDA, font=("Segoe UI", 9, "bold"), bd=0, anchor="w", justify="left", cursor="hand2", command=lambda u=u,p=p: llenar(u,p)).pack(fill="x", ipady=5)
     tk.Label(card, text="Primaria Nezahualcóyotl  •  Alerta Temprana", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 8)).pack(pady=(12,0))
     entrada_pass.bind("<Return>", lambda e: login())
     canvas.bind_all("<MouseWheel>", lambda e: canvas.yview_scroll(int(-1*(e.delta/120)), "units"))
