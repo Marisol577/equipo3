@@ -1325,179 +1325,167 @@ ventana.configure(bg=BEIGE)
 pantalla_login()
 ventana.mainloop()
 
+"""
+CREATE DATABASE IF NOT EXISTS alerta_temprana
+  CHARACTER SET utf8mb4
+   COLLATE utf8mb4_unicode_ci;
 
-#SCRIPT DE BASE DE DATOS - Marisol modifico la base 
+USE alerta_temprana;
 
-# -- ============================================================
-# -- Sistema de Alertas Temprana para la primaria Nezahualcoyotl
-# -- ============================================================
-#
-# CREATE DATABASE IF NOT EXISTS alerta_temprana
-#   CHARACTER SET utf8mb4
-#   COLLATE utf8mb4_unicode_ci;
-#
-# USE alerta_temprana;
-#
-# -- ------------------------------------------------------------
-# -- 1. USUARIOS: director y docentes
-# -- ------------------------------------------------------------
-# CREATE TABLE IF NOT EXISTS usuarios (
-#     id INT NOT NULL AUTO_INCREMENT,
-#     nombre VARCHAR(150) NOT NULL,
-#     usuario VARCHAR(80) NOT NULL,
-#     password VARCHAR(255) NOT NULL,
-#     rol ENUM('director','docente') NOT NULL DEFAULT 'docente',
-#     grupo_asignado VARCHAR(80) DEFAULT '',
-#     estado ENUM('pendiente','aprobado','rechazado') NOT NULL DEFAULT 'aprobado',
-#     fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-#     PRIMARY KEY (id),
-#     UNIQUE KEY uq_usuarios_usuario (usuario),
-#     KEY idx_usuarios_rol_estado (rol, estado)
-# ) ENGINE=InnoDB;
-#
-# -- ------------------------------------------------------------
-# -- 2. GRADOS: los seis grupos de primaria
-# -- ------------------------------------------------------------
-# CREATE TABLE IF NOT EXISTS grados (
-#     id INT NOT NULL AUTO_INCREMENT,
-#     nombre VARCHAR(80) NOT NULL,
-#     total_alumnos INT NOT NULL DEFAULT 0,
-#     PRIMARY KEY (id),
-#     UNIQUE KEY uq_grados_nombre (nombre)
-# ) ENGINE=InnoDB;
-#
-# INSERT IGNORE INTO grados (nombre, total_alumnos) VALUES
-# ('1° Primaria', 0),
-# ('2° Primaria', 0),
-# ('3° Primaria', 0),
-# ('4° Primaria', 0),
-# ('5° Primaria', 0),
-# ('6° Primaria', 0);
-#
-# -- ------------------------------------------------------------
-# -- 3. ALUMNOS
-# -- ------------------------------------------------------------
-# CREATE TABLE IF NOT EXISTS alumnos (
-#     id INT NOT NULL AUTO_INCREMENT,
-#     grado_id INT NOT NULL,
-#     numero_lista INT NOT NULL,
-#     nombre_completo VARCHAR(180) NOT NULL,
-#     fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-#     PRIMARY KEY (id),
-#     UNIQUE KEY uq_alumno_lista_grado (grado_id, numero_lista),
-#     KEY idx_alumnos_nombre (nombre_completo),
-#     CONSTRAINT fk_alumnos_grados
-#       FOREIGN KEY (grado_id) REFERENCES grados(id)
-#       ON UPDATE CASCADE ON DELETE RESTRICT
-# ) ENGINE=InnoDB;
-#
-# -- ------------------------------------------------------------
-# -- 4. ASISTENCIA DE ALUMNOS
-# -- ------------------------------------------------------------
-# CREATE TABLE IF NOT EXISTS asistencia (
-#     id INT NOT NULL AUTO_INCREMENT,
-#     alumno_id INT NOT NULL,
-#     fecha DATE NOT NULL,
-#     hora_llegada TIME DEFAULT NULL,
-#     estado ENUM('Asistio','Falto','Retardo') NOT NULL DEFAULT 'Asistio',
-#     tiene_incidencia TINYINT(1) NOT NULL DEFAULT 0,
-#     fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-#     PRIMARY KEY (id),
-#     UNIQUE KEY uq_asistencia_alumno_fecha (alumno_id, fecha),
-#     KEY idx_asistencia_fecha_estado (fecha, estado),
-#     CONSTRAINT fk_asistencia_alumnos
-#       FOREIGN KEY (alumno_id) REFERENCES alumnos(id)
-#       ON UPDATE CASCADE ON DELETE CASCADE
-# ) ENGINE=InnoDB;
-#
-# -- ------------------------------------------------------------
-# -- 5. JUSTIFICANTES DE FALTAS
-# -- ------------------------------------------------------------
-# CREATE TABLE IF NOT EXISTS justificantes (
-#     id INT NOT NULL AUTO_INCREMENT,
-#     alumno_nombre VARCHAR(180) NOT NULL,
-#     grado_grupo VARCHAR(80) NOT NULL,
-#     docente VARCHAR(150) NOT NULL,
-#     fecha_falta DATE NOT NULL,
-#     num_dias INT NOT NULL DEFAULT 1,
-#     motivo VARCHAR(120) NOT NULL,
-#     descripcion TEXT,
-#     tutor VARCHAR(150) NOT NULL,
-#     telefono VARCHAR(30) DEFAULT '',
-#     fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-#     PRIMARY KEY (id),
-#     KEY idx_justificantes_fecha (fecha_falta),
-#     KEY idx_justificantes_alumno (alumno_nombre)
-# ) ENGINE=InnoDB;
-#
-# -- ------------------------------------------------------------
-# -- 6. REPORTES Y ALERTAS DE RIESGO
-# -- ------------------------------------------------------------
-# CREATE TABLE IF NOT EXISTS reportes_alerta (
-#     id INT NOT NULL AUTO_INCREMENT,
-#     alumno_nombre VARCHAR(180) NOT NULL,
-#     grado_grupo VARCHAR(80) NOT NULL,
-#     docente VARCHAR(150) NOT NULL,
-#     fecha DATE NOT NULL,
-#     tipo VARCHAR(100) NOT NULL,
-#     nivel_riesgo ENUM('Bajo','Medio','Alto') NOT NULL DEFAULT 'Medio',
-#     descripcion TEXT,
-#     accion_propuesta TEXT,
-#     generar_apercibimiento TINYINT(1) NOT NULL DEFAULT 0,
-#     generar_plan TINYINT(1) NOT NULL DEFAULT 0,
-#     fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-#     PRIMARY KEY (id),
-#     KEY idx_reportes_fecha (fecha),
-#     KEY idx_reportes_riesgo (nivel_riesgo),
-#     KEY idx_reportes_alumno (alumno_nombre)
-# ) ENGINE=InnoDB;
-#
-# -- ------------------------------------------------------------
-# -- 7. CONTROL DE ASISTENCIA DE DOCENTES
-# -- ------------------------------------------------------------
-# CREATE TABLE IF NOT EXISTS control_docente (
-#     id INT NOT NULL AUTO_INCREMENT,
-#     docente VARCHAR(150) NOT NULL,
-#     materia_grupo VARCHAR(150) NOT NULL DEFAULT 'General',
-#     estado ENUM('Asistencia','Retardo','Falta') NOT NULL,
-#     fecha_hora DATETIME NOT NULL,
-#     PRIMARY KEY (id),
-#     KEY idx_control_docente_fecha (fecha_hora),
-#     KEY idx_control_docente_nombre (docente)
-# ) ENGINE=InnoDB;
-#
-# -- ------------------------------------------------------------
-# -- 8. ACTUALIZAR CONTADORES DE ALUMNOS POR GRADO
-# -- ------------------------------------------------------------
-# UPDATE grados g
-# SET total_alumnos = (
-#     SELECT COUNT(*) FROM alumnos a WHERE a.grado_id = g.id
-# );
-#
-# -- ------------------------------------------------------------
-# -- 9. CUENTA INICIAL DEL DIRECTOR
-# -- Se crea solamente si todavía no existe. No sobrescribe
-# -- contraseñas ni datos de un director que ya esté registrado.
-# -- El código actual compara la contraseña tal como está guardada.
-# -- ------------------------------------------------------------
-# INSERT IGNORE INTO usuarios
-#     (nombre, usuario, password, rol, grupo_asignado, estado)
-# VALUES
-#     ('Director General', 'director', 'Director2026', 'director', '', 'aprobado');
-#
-# -- ------------------------------------------------------------
-# -- 10. COMPROBACION DE TABLAS Y CUENTAS
-# -- ------------------------------------------------------------
-# SHOW TABLES;
-# SELECT id, nombre, usuario, rol, grupo_asignado, estado
-# FROM usuarios
-# ORDER BY id;
-#
-# SELECT id, nombre, total_alumnos
-# FROM grados
-# ORDER BY id;
-#
-# -- ACCESO INICIAL (si se creó la cuenta ):
-# -- Usuario: director
-# -- Contraseña: Director2026
-# -- Cambia esta contraseña después de entrar al sistema.
+-- ------------------------------------------------------------
+-- 1. USUARIOS: director y docentes
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS usuarios (
+    id INT NOT NULL AUTO_INCREMENT,
+    nombre VARCHAR(150) NOT NULL,
+    usuario VARCHAR(80) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    rol ENUM('director','docente') NOT NULL DEFAULT 'docente',
+    grupo_asignado VARCHAR(80) DEFAULT '',
+    estado ENUM('pendiente','aprobado','rechazado') NOT NULL DEFAULT 'aprobado',
+    fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_usuarios_usuario (usuario),
+    KEY idx_usuarios_rol_estado (rol, estado)
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- 2. GRADOS: los seis grupos de primaria
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS grados (
+    id INT NOT NULL AUTO_INCREMENT,
+    nombre VARCHAR(80) NOT NULL,
+    total_alumnos INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_grados_nombre (nombre)
+) ENGINE=InnoDB;
+
+INSERT IGNORE INTO grados (nombre, total_alumnos) VALUES
+('1° Primaria', 0),
+('2° Primaria', 0),
+('3° Primaria', 0),
+('4° Primaria', 0),
+('5° Primaria', 0),
+('6° Primaria', 0);
+
+-- ------------------------------------------------------------
+-- 3. ALUMNOS
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS alumnos (
+    id INT NOT NULL AUTO_INCREMENT,
+    grado_id INT NOT NULL,
+    numero_lista INT NOT NULL,
+    nombre_completo VARCHAR(180) NOT NULL,
+    fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_alumno_lista_grado (grado_id, numero_lista),
+    KEY idx_alumnos_nombre (nombre_completo),
+    CONSTRAINT fk_alumnos_grados
+      FOREIGN KEY (grado_id) REFERENCES grados(id)
+      ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- 4. ASISTENCIA DE ALUMNOS
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS asistencia (
+    id INT NOT NULL AUTO_INCREMENT,
+    alumno_id INT NOT NULL,
+    fecha DATE NOT NULL,
+    hora_llegada TIME DEFAULT NULL,
+    estado ENUM('Asistio','Falto','Retardo') NOT NULL DEFAULT 'Asistio',
+    tiene_incidencia TINYINT(1) NOT NULL DEFAULT 0,
+    fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_asistencia_alumno_fecha (alumno_id, fecha),
+    KEY idx_asistencia_fecha_estado (fecha, estado),
+    CONSTRAINT fk_asistencia_alumnos
+      FOREIGN KEY (alumno_id) REFERENCES alumnos(id)
+      ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- 5. JUSTIFICANTES DE FALTAS
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS justificantes (
+    id INT NOT NULL AUTO_INCREMENT,
+    alumno_nombre VARCHAR(180) NOT NULL,
+    grado_grupo VARCHAR(80) NOT NULL,
+    docente VARCHAR(150) NOT NULL,
+    fecha_falta DATE NOT NULL,
+    num_dias INT NOT NULL DEFAULT 1,
+    motivo VARCHAR(120) NOT NULL,
+    descripcion TEXT,
+    tutor VARCHAR(150) NOT NULL,
+    telefono VARCHAR(30) DEFAULT '',
+    fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_justificantes_fecha (fecha_falta),
+    KEY idx_justificantes_alumno (alumno_nombre)
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- 6. REPORTES Y ALERTAS DE RIESGO
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS reportes_alerta (
+    id INT NOT NULL AUTO_INCREMENT,
+    alumno_nombre VARCHAR(180) NOT NULL,
+    grado_grupo VARCHAR(80) NOT NULL,
+    docente VARCHAR(150) NOT NULL,
+    fecha DATE NOT NULL,
+    tipo VARCHAR(100) NOT NULL,
+    nivel_riesgo ENUM('Bajo','Medio','Alto') NOT NULL DEFAULT 'Medio',
+    descripcion TEXT,
+    accion_propuesta TEXT,
+    generar_apercibimiento TINYINT(1) NOT NULL DEFAULT 0,
+    generar_plan TINYINT(1) NOT NULL DEFAULT 0,
+    fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_reportes_fecha (fecha),
+    KEY idx_reportes_riesgo (nivel_riesgo),
+    KEY idx_reportes_alumno (alumno_nombre)
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- 7. CONTROL DE ASISTENCIA DE DOCENTES
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS control_docente (
+    id INT NOT NULL AUTO_INCREMENT,
+    docente VARCHAR(150) NOT NULL,
+    materia_grupo VARCHAR(150) NOT NULL DEFAULT 'General',
+    estado ENUM('Asistencia','Retardo','Falta') NOT NULL,
+    fecha_hora DATETIME NOT NULL,
+    PRIMARY KEY (id),
+    KEY idx_control_docente_fecha (fecha_hora),
+    KEY idx_control_docente_nombre (docente)
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- 8. ACTUALIZAR CONTADORES DE ALUMNOS POR GRADO
+-- ------------------------------------------------------------
+UPDATE grados g
+SET total_alumnos = (
+    SELECT COUNT(*) FROM alumnos a WHERE a.grado_id = g.id
+);
+
+-- ------------------------------------------------------------
+-- 9. CUENTA INICIAL DEL DIRECTOR
+-- ------------------------------------------------------------
+INSERT IGNORE INTO usuarios
+    (nombre, usuario, password, rol, grupo_asignado, estado)
+VALUES
+    ('Director General', 'director', 'Director2026', 'director', '', 'aprobado');
+
+-- ------------------------------------------------------------
+-- 10. COMPROBACION DE TABLAS Y CUENTAS
+-- ------------------------------------------------------------
+SHOW TABLES;
+SELECT id, nombre, usuario, rol, grupo_asignado, estado
+FROM usuarios
+ORDER BY id;
+
+SELECT id, nombre, total_alumnos
+FROM grados
+ORDER BY id;
+
+"""
