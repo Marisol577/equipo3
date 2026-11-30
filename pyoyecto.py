@@ -1326,7 +1326,7 @@ pantalla_login()
 ventana.mainloop()
 
 
-#SCRIPT DE BASE DE DATOS
+#SCRIPT DE BASE DE DATOS - Marisol modifico la base 
 
 # -- ============================================================
 # -- Sistema de Alertas Temprana para la primaria Nezahualcoyotl
