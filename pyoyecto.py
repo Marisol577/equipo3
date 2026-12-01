@@ -1,3 +1,217 @@
+"""
+
+
+CREATE DATABASE IF NOT EXISTS alerta_temprana CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE alerta_temprana;
+
+DROP TABLE IF EXISTS calificaciones;
+DROP TABLE IF EXISTS control_docente;
+DROP TABLE IF EXISTS reportes_alerta;
+DROP TABLE IF EXISTS justificantes;
+DROP TABLE IF EXISTS asistencia;
+DROP TABLE IF EXISTS alumnos;
+DROP TABLE IF EXISTS usuarios;
+DROP TABLE IF EXISTS grados;
+
+CREATE TABLE grados (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(100) NOT NULL UNIQUE,
+  total_alumnos INT DEFAULT 0
+);
+
+CREATE TABLE usuarios (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(200) NOT NULL,
+  usuario VARCHAR(100) NOT NULL UNIQUE,
+  password VARCHAR(100) NOT NULL,
+  rol VARCHAR(20) NOT NULL DEFAULT 'docente',
+  grupo_asignado VARCHAR(100) DEFAULT ''
+);
+
+CREATE TABLE alumnos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  grado_id INT NOT NULL,
+  numero_lista INT NOT NULL,
+  nombre_completo VARCHAR(200) NOT NULL,
+  FOREIGN KEY (grado_id) REFERENCES grados(id)
+);
+
+CREATE TABLE asistencia (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  alumno_id INT NOT NULL,
+  fecha DATE NOT NULL,
+  hora_llegada VARCHAR(20) DEFAULT '',
+  estado VARCHAR(20) DEFAULT 'Asistio',
+  tiene_incidencia TINYINT(1) DEFAULT 0,
+  UNIQUE KEY uk_asistencia (alumno_id, fecha),
+  FOREIGN KEY (alumno_id) REFERENCES alumnos(id)
+);
+
+CREATE TABLE justificantes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  alumno_nombre VARCHAR(200) NOT NULL,
+  grado_grupo VARCHAR(100),
+  docente VARCHAR(200),
+  fecha_falta DATE,
+  num_dias INT DEFAULT 1,
+  motivo VARCHAR(100),
+  descripcion TEXT,
+  tutor VARCHAR(200),
+  telefono VARCHAR(20),
+  fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE reportes_alerta (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  alumno_nombre VARCHAR(200) NOT NULL,
+  grado_grupo VARCHAR(100),
+  docente VARCHAR(200),
+  fecha DATE,
+  tipo VARCHAR(100),
+  nivel_riesgo VARCHAR(20),
+  descripcion TEXT,
+  accion_propuesta TEXT,
+  generar_apercibimiento TINYINT(1) DEFAULT 0,
+  generar_plan TINYINT(1) DEFAULT 0,
+  fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE control_docente (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  docente VARCHAR(200),
+  materia_grupo VARCHAR(100),
+  estado VARCHAR(20),
+  fecha_hora DATETIME
+);
+
+CREATE TABLE calificaciones (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  alumno_nombre VARCHAR(200) NOT NULL,
+  grado_grupo VARCHAR(100),
+  docente VARCHAR(200),
+  materia VARCHAR(100),
+  bimestre VARCHAR(20),
+  calificacion DECIMAL(4,1) DEFAULT 0,
+  comentario TEXT,
+  fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO grados (id, nombre, total_alumnos) VALUES
+(1, '1° Primaria', 10),
+(2, '2° Primaria', 10),
+(3, '3° Primaria', 10),
+(4, '4° Primaria', 10),
+(5, '5° Primaria', 10),
+(6, '6° Primaria', 10);
+
+INSERT INTO usuarios (id, nombre, usuario, password, rol, grupo_asignado) VALUES
+(1, 'Director', 'director', 'DIR123', 'director', ''),
+(2, 'Profa. Ana', 'ana.1a', 'ANA-1A-2026', 'docente', '1° Primaria'),
+(3, 'Profe. Luis', 'luis.2a', 'LUIS-2A-2026', 'docente', '2° Primaria'),
+(4, 'Profa. Maria', 'maria.3a', 'MARIA-3A-2026', 'docente', '3° Primaria'),
+(5, 'Profe. Jose', 'jose.4a', 'JOSE-4A-2026', 'docente', '4° Primaria'),
+(6, 'Profe. Pedro', 'pedro.5a', 'PEDRO-5A-2026', 'docente', '5° Primaria'),
+(7, 'Profa. Sofia', 'sofia.6a', 'SOFIA-6A-2026', 'docente', '6° Primaria');
+
+INSERT INTO alumnos (id, grado_id, numero_lista, nombre_completo) VALUES
+(1, 1, 1, 'Juan Perez Lopez'),
+(2, 1, 2, 'Maria Lopez Garcia'),
+(3, 1, 3, 'Carlos Ruiz Hernandez'),
+(4, 1, 4, 'Ana Sofia Torres Diaz'),
+(5, 1, 5, 'Luis Gomez Sanchez'),
+(6, 1, 6, 'Sofia Ramirez Cruz'),
+(7, 1, 7, 'Diego Alvarez Reyes'),
+(8, 1, 8, 'Valeria Castro Mendez'),
+(9, 1, 9, 'Miguel Herrera Vega'),
+(10, 1, 10, 'Camila Jimenez Rojas'),
+(11, 2, 1, 'Andres Morales Flores'),
+(12, 2, 2, 'Daniela Ortiz Pena'),
+(13, 2, 3, 'Jorge Salinas Campos'),
+(14, 2, 4, 'Fernanda Delgado Soto'),
+(15, 2, 5, 'Ricardo Vargas Leon'),
+(16, 2, 6, 'Paula Navarro Aguilar'),
+(17, 2, 7, 'Emiliano Reyes Luna'),
+(18, 2, 8, 'Isabella Mendoza Ortiz'),
+(19, 2, 9, 'Mateo Herrera Cruz'),
+(20, 2, 10, 'Lucia Fernandez Ortiz'),
+(21, 3, 1, 'Pedro Martinez Luna'),
+(22, 3, 2, 'Elena Vazquez Torres'),
+(23, 3, 3, 'Sebastian Cruz Ramos'),
+(24, 3, 4, 'Renata Lopez Mendoza'),
+(25, 3, 5, 'Gabriel Soto Hernandez'),
+(26, 3, 6, 'Victoria Jimenez Vega'),
+(27, 3, 7, 'Leonardo Diaz Campos'),
+(28, 3, 8, 'Martina Rojas Pena'),
+(29, 3, 9, 'Alejandro Castro Reyes'),
+(30, 3, 10, 'Regina Morales Diaz'),
+(31, 4, 1, 'Santiago Flores Garcia'),
+(32, 4, 2, 'Ximena Aguilar Lopez'),
+(33, 4, 3, 'Bruno Navarro Cruz'),
+(34, 4, 4, 'Zoe Ramirez Soto'),
+(35, 4, 5, 'Iker Mendoza Luna'),
+(36, 4, 6, 'Alondra Torres Pena'),
+(37, 4, 7, 'Gael Ortiz Hernandez'),
+(38, 4, 8, 'Danna Vega Morales'),
+(39, 4, 9, 'Thiago Sanchez Reyes'),
+(40, 4, 10, 'Aitana Leon Jimenez'),
+(41, 5, 1, 'Maximiliano Pena Diaz'),
+(42, 5, 2, 'Carolina Soto Reyes'),
+(43, 5, 3, 'Felipe Garcia Cruz'),
+(44, 5, 4, 'Natalia Herrera Lopez'),
+(45, 5, 5, 'Omar Alvarez Torres'),
+(46, 5, 6, 'Julieta Mendez Campos'),
+(47, 5, 7, 'Rodrigo Vega Soto'),
+(48, 5, 8, 'Andrea Diaz Flores'),
+(49, 5, 9, 'Ivan Cruz Pena'),
+(50, 5, 10, 'Monica Reyes Aguilar'),
+(51, 6, 1, 'Kevin Lopez Ramos'),
+(52, 6, 2, 'Bianca Torres Mendez'),
+(53, 6, 3, 'Alan Sanchez Vega'),
+(54, 6, 4, 'Samantha Ortiz Luna'),
+(55, 6, 5, 'Eduardo Jimenez Cruz'),
+(56, 6, 6, 'Karla Herrera Diaz'),
+(57, 6, 7, 'Oscar Mendoza Reyes'),
+(58, 6, 8, 'Liliana Pena Torres'),
+(59, 6, 9, 'Hugo Delgado Lopez'),
+(60, 6, 10, 'Diana Vargas Soto');
+
+INSERT INTO asistencia (alumno_id, fecha, hora_llegada, estado, tiene_incidencia) VALUES
+(1, CURDATE(), '07:58:00', 'Asistio', 0),
+(2, CURDATE(), '08:02:00', 'Asistio', 0),
+(3, CURDATE(), '', 'Falto', 0),
+(4, CURDATE(), '08:15:00', 'Retardo', 0),
+(11, CURDATE(), '08:00:00', 'Asistio', 0),
+(12, CURDATE(), '', 'Falto', 0),
+(21, CURDATE(), '08:01:00', 'Asistio', 0),
+(31, CURDATE(), '07:59:00', 'Asistio', 0),
+(41, CURDATE(), '08:00:00', 'Asistio', 0),
+(51, CURDATE(), '08:03:00', 'Asistio', 0);
+
+INSERT INTO justificantes (alumno_nombre, grado_grupo, docente, fecha_falta, num_dias, motivo, descripcion, tutor, telefono) VALUES
+('Carlos Ruiz Hernandez', '1° Primaria', 'Profa. Ana', CURDATE(), 1, 'Enfermedad', 'Gripe, fiebre', 'Mama de Carlos', '5512345678'),
+('Daniela Ortiz Pena', '2° Primaria', 'Profe. Luis', CURDATE(), 2, 'Cita médica', 'Cita con pediatra', 'Papa de Daniela', '5598765432');
+
+INSERT INTO reportes_alerta (alumno_nombre, grado_grupo, docente, fecha, tipo, nivel_riesgo, descripcion, accion_propuesta, generar_apercibimiento, generar_plan) VALUES
+('Carlos Ruiz Hernandez', '1° Primaria', 'Profa. Ana', CURDATE(), 'Inasistencia', 'Alto', 'Falta 3 veces en la semana', 'Hablar con tutor y plan de recuperacion', 1, 1),
+('Daniela Ortiz Pena', '2° Primaria', 'Profe. Luis', CURDATE(), 'No entrega tareas', 'Medio', 'No entrega tareas 2 veces', 'Reforzamiento en clase', 0, 1);
+
+INSERT INTO control_docente (docente, materia_grupo, estado, fecha_hora) VALUES
+('Profa. Ana L.', 'Matemáticas 1° Primaria', 'Asistencia', NOW()),
+('Profe. Luis G.', 'Español 2° Primaria', 'Asistencia', NOW()),
+('Profa. Maria P.', 'Ciencias 3° Primaria', 'Retardo', NOW()),
+('Profe. Jose T.', 'Historia 4° Primaria', 'Asistencia', NOW()),
+('Profe. Pedro M.', 'Matemáticas 5° Primaria', 'Falta', NOW()),
+('Profa. Sofia R.', 'Español 6° Primaria', 'Asistencia', NOW());
+
+INSERT INTO calificaciones (alumno_nombre, grado_grupo, docente, materia, bimestre, calificacion, comentario) VALUES
+('Juan Perez Lopez', '1° Primaria', 'Profa. Ana', 'Español', '1er Bimestre', 9.0, 'Buen avance'),
+('Carlos Ruiz Hernandez', '1° Primaria', 'Profa. Ana', 'Matemáticas', '1er Bimestre', 7.5, 'Necesita apoyo'),
+('Daniela Ortiz Pena', '2° Primaria', 'Profe. Luis', 'Español', '1er Bimestre', 8.5, '');
+
+"""
+
+
+
 import tkinter as tk
 from tkinter import messagebox, ttk, filedialog
 from datetime import datetime
@@ -17,7 +231,6 @@ def conectar():
 # ============ CREAR CUENTA - CON APROBACIÓN ============
 
 def asegurar_columna_estado():
-    """Garantiza que usuarios tenga estado; las cuentas antiguas quedan aprobadas."""
     con = None
     try:
         con = conectar()
@@ -196,7 +409,25 @@ def agregar_un_alumno(nombre, grado, numero_lista):
     except Exception as e:
         messagebox.showerror("Error DB", str(e)); return False
 
-# ============ DICCIONARIO BILINGÜE - SE SUBE COMO PDF ============
+# ============ AGREGAR UN DOCENTE - NUEVO ============
+def agregar_un_docente(nombre, usuario, password, grupo):
+    nombre = nombre.strip(); usuario = usuario.strip().lower(); password = password.strip(); grupo = grupo.strip()
+    if not nombre or not usuario or not password:
+        messagebox.showwarning("Falta dato", "Escribe nombre, usuario y contraseña"); return False
+    try:
+        con = conectar(); cur = con.cursor()
+        cur.execute("SELECT id FROM usuarios WHERE usuario=%s", (usuario,))
+        if cur.fetchone():
+            messagebox.showerror("Ya existe", f"El usuario '{usuario}' ya existe. Elige otro.")
+            con.close(); return False
+        cur.execute("INSERT INTO usuarios (nombre, usuario, password, rol, grupo_asignado, estado) VALUES (%s,%s,%s,'docente',%s,'aprobado')", (nombre, usuario, password, grupo))
+        con.commit(); con.close()
+        messagebox.showinfo("Guardado", f"Docente {nombre} agregado con usuario {usuario}. Ya puede iniciar sesión.")
+        return True
+    except Exception as e:
+        messagebox.showerror("Error DB", str(e)); return False
+
+# ============ DICCIONARIO BILINGÜE ============
 CARPETA_DICCIONARIO = "diccionarios"
 def asegurar_carpeta_diccionario():
     if not os.path.exists(CARPETA_DICCIONARIO):
@@ -285,7 +516,7 @@ def vista_diccionario(parent):
         tk.Button(btns, text="🗑️ BORRAR PDF", bg="#8B0000", fg="white", font=("Segoe UI", 11, "bold"), bd=0, pady=12, command=borrar_pdf).pack(side="left", fill="x", expand=True, padx=(5,0))
     cargar_lista()
 
-# ============ MOTOR DE ALERTAS A BASE DE CONDUCTAS + DASHBOARD KPIs ============
+# ============ MOTOR DE ALERTAS ============
 def obtener_alertas_activas():
     alertas = []
     try:
@@ -303,7 +534,7 @@ def obtener_alertas_activas():
         cur.execute("SELECT * FROM justificantes ORDER BY fecha_falta DESC LIMIT 10")
         for r in cur.fetchall():
             alertas.append({"fecha": str(r['fecha_falta']), "tipo": "Falta - Justificante", "alumno": r['alumno_nombre'], "grupo": r['grado_grupo'], "docente": r['docente'], "detalle": f"{r['motivo']} | {r['num_dias']} día(s) | Tutor: {r['tutor']} | {r['descripcion']}", "nivel": "Medio", "color": "#C9A86A", "campana": "🟡", "titulo": "FALTA JUSTIFICADA"})
-        cur.execute("""SELECT a.nombre_completo, g.nombre as grupo, s.fecha FROM asistencia s JOIN alumnos a ON a.id=s.alumno_id JOIN grados g ON g.id=a.grado_id WHERE s.fecha=CURRENT_DATE AND s.estado='Falto' LIMIT 10""")
+        cur.execute("SELECT a.nombre_completo, g.nombre as grupo, s.fecha FROM asistencia s JOIN alumnos a ON a.id=s.alumno_id JOIN grados g ON g.id=a.grado_id WHERE s.fecha=CURRENT_DATE AND s.estado='Falto' LIMIT 10")
         for r in cur.fetchall():
             alertas.append({"fecha": str(r['fecha']), "tipo": "Falta - Sin justificar", "alumno": r['nombre_completo'], "grupo": r['grupo'], "docente": "Sistema", "detalle": "Faltó hoy y no tiene justificante todavía", "nivel": "Alto", "color": "#B22222", "campana": "🔴", "titulo": "FALTA SIN JUSTIFICAR"})
         con.close()
@@ -377,29 +608,21 @@ def vista_dashboard_kpis(parent):
 
 # ============ CONTRASEÑAS - SOLO DIRECTOR ============
 def vista_gestionar_contrasenas(parent):
-    tk.Label(parent, text="🔐 Administrar contraseñas", bg=BLANCO, fg=GUINDA,
-             font=("Segoe UI", 20, "bold")).pack(anchor="w", padx=25, pady=(20,2))
-    tk.Label(parent, text="El Director puede asignar o restablecer la contraseña de cada docente.",
-             bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 11)).pack(anchor="w", padx=25, pady=(0,15))
-    card = tk.Frame(parent, bg=BLANCO, highlightbackground="#EADDC8",
-                    highlightthickness=1, padx=20, pady=20)
+    tk.Label(parent, text="🔐 Administrar contraseñas", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 20, "bold")).pack(anchor="w", padx=25, pady=(20,2))
+    tk.Label(parent, text="El Director puede asignar o restablecer la contraseña de cada docente.", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 11)).pack(anchor="w", padx=25, pady=(0,15))
+    card = tk.Frame(parent, bg=BLANCO, highlightbackground="#EADDC8", highlightthickness=1, padx=20, pady=20)
     card.pack(fill="x", padx=25, pady=10)
-    tk.Label(card, text="Selecciona al docente:", bg=BLANCO, fg=GUINDA,
-             font=("Segoe UI", 11, "bold")).pack(anchor="w")
+    tk.Label(card, text="Selecciona al docente:", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 11, "bold")).pack(anchor="w")
     usuario_var = tk.StringVar()
-    combo = ttk.Combobox(card, textvariable=usuario_var, state="readonly",
-                         font=("Segoe UI", 11))
+    combo = ttk.Combobox(card, textvariable=usuario_var, state="readonly", font=("Segoe UI", 11))
     combo.pack(fill="x", ipady=5, pady=7)
-    tk.Label(card, text="Nueva contraseña:", bg=BLANCO, fg=GUINDA,
-             font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(8,0))
+    tk.Label(card, text="Nueva contraseña:", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(8,0))
     entry_nueva = tk.Entry(card, font=("Segoe UI", 12), show="•")
     entry_nueva.pack(fill="x", ipady=7, pady=6)
-    tk.Label(card, text="Confirmar nueva contraseña:", bg=BLANCO, fg=GUINDA,
-             font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(8,0))
+    tk.Label(card, text="Confirmar nueva contraseña:", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(8,0))
     entry_confirmar = tk.Entry(card, font=("Segoe UI", 12), show="•")
     entry_confirmar.pack(fill="x", ipady=7, pady=6)
-    lbl_estado = tk.Label(card, text="", bg=BLANCO, fg=GUINDA,
-                          font=("Segoe UI", 10, "bold"))
+    lbl_estado = tk.Label(card, text="", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 10, "bold"))
     lbl_estado.pack(anchor="w", pady=5)
     usuarios = {}
     def cargar_docentes():
@@ -434,20 +657,17 @@ def vista_gestionar_contrasenas(parent):
         if nueva != confirmar:
             messagebox.showwarning("No coincide", "Las contraseñas no coinciden.")
             return
-        if not messagebox.askyesno("Confirmar cambio",
-                                   f"¿Asignar esta nueva contraseña a {seleccionado}?"):
+        if not messagebox.askyesno("Confirmar cambio", f"¿Asignar esta nueva contraseña a {seleccionado}?"):
             return
         try:
             con = conectar()
             cur = con.cursor()
-            cur.execute("UPDATE usuarios SET password=%s WHERE id=%s AND rol='docente'",
-                        (nueva, usuarios[seleccionado]))
+            cur.execute("UPDATE usuarios SET password=%s WHERE id=%s AND rol='docente'", (nueva, usuarios[seleccionado]))
             con.commit()
             actualizado = cur.rowcount
             con.close()
             if actualizado:
-                messagebox.showinfo("Contraseña actualizada",
-                                    f"La nueva contraseña de {seleccionado} quedó registrada.")
+                messagebox.showinfo("Contraseña actualizada", f"La nueva contraseña de {seleccionado} quedó registrada.")
                 entry_nueva.delete(0, "end")
                 entry_confirmar.delete(0, "end")
                 lbl_estado.config(text="Contraseña actualizada correctamente.")
@@ -455,17 +675,12 @@ def vista_gestionar_contrasenas(parent):
                 messagebox.showerror("Sin cambios", "No se pudo actualizar la contraseña.")
         except Exception as e:
             messagebox.showerror("Error de base de datos", str(e))
-    tk.Button(card, text="🔄 REGISTRAR NUEVA CONTRASEÑA", bg="#611232", fg="white",
-              font=("Segoe UI", 12, "bold"), bd=0, pady=12,
-              command=guardar_nueva).pack(fill="x", pady=(12,5))
-    tk.Button(card, text="↻ ACTUALIZAR LISTA DE DOCENTES", bg=DORADO, fg=GUINDA,
-              font=("Segoe UI", 10, "bold"), bd=0, pady=9,
-              command=cargar_docentes).pack(fill="x")
-    tk.Label(card, text="Por seguridad, comparte la nueva contraseña directamente con el docente.",
-             bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 9)).pack(anchor="w", pady=(12,0))
+    tk.Button(card, text="🔄 REGISTRAR NUEVA CONTRASEÑA", bg="#611232", fg="white", font=("Segoe UI", 12, "bold"), bd=0, pady=12, command=guardar_nueva).pack(fill="x", pady=(12,5))
+    tk.Button(card, text="↻ ACTUALIZAR LISTA DE DOCENTES", bg=DORADO, fg=GUINDA, font=("Segoe UI", 10, "bold"), bd=0, pady=9, command=cargar_docentes).pack(fill="x")
+    tk.Label(card, text="Por seguridad, comparte la nueva contraseña directamente con el docente.", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 9)).pack(anchor="w", pady=(12,0))
     cargar_docentes()
 
-# ============ APROBAR CUENTAS - SOLO DIRECTOR ============
+# ============ APROBAR CUENTAS ============
 def vista_aprobar_cuentas(parent):
     tk.Label(parent, text="✅ Aprobar Cuentas Nuevas", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 20, "bold")).pack(anchor="w", padx=25, pady=(20,2))
     tk.Label(parent, text="Aquí el director aprueba o rechaza a los docentes que se registraron desde el Login", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 11)).pack(anchor="w", padx=25, pady=(0,10))
@@ -977,7 +1192,19 @@ def vista_directivo():
             cur.execute("SELECT a.nombre_completo, COUNT(*) as c FROM asistencia s JOIN alumnos a ON a.id=s.alumno_id WHERE s.estado='Falto' GROUP BY a.nombre_completo ORDER BY c DESC LIMIT 5")
             top = cur.fetchall(); con.close()
             fig, axes = plt.subplots(1,3, figsize=(9,2.8)); fig.patch.set_facecolor(BLANCO)
-            axes[0].pie([asist,falt,ret] if (asist+falt+ret)>0 else [1], labels=["Asistió","Faltó","Retardo"] if (asist+falt+ret)>0 else ["Sin datos"], colors=["#4E0F27","#C9A86A","#B22222"], autopct="%1.0f%%")
+            # MODIFICACIÓN 1 - PORCENTAJE QUE SÍ SE VE: texto blanco en negritas + colores claros
+            hay_datos = (asist+falt+ret) > 0
+            if hay_datos:
+                valores_pie = [asist, falt, ret]
+                etiquetas_pie = ["Asistió","Faltó","Retardo"]
+                colores_pie = ["#2E7D32", "#FFC107", "#FF7043"]  # verde clarito, amarillo, naranja - se ve el % blanco
+            else:
+                valores_pie = [1]
+                etiquetas_pie = ["Sin datos"]
+                colores_pie = ["#BDBDBD"]  # gris clarito, no negro
+            axes[0].pie(valores_pie, labels=etiquetas_pie, colors=colores_pie, autopct="%1.0f%%",
+                        textprops={'color': 'white', 'fontsize': 11, 'weight': 'bold'},
+                        wedgeprops={'edgecolor': 'white', 'linewidth': 2})
             axes[0].set_title("Hoy", color=GUINDA, fontsize=9, fontweight="bold")
             axes[1].bar(dias, vals_asis, color="#4E0F27", label="Asistió"); axes[1].bar(dias, vals_falt, bottom=vals_asis, color="#C9A86A", label="Faltó")
             axes[1].set_title("Últimos 7 días", color=GUINDA, fontsize=9, fontweight="bold"); axes[1].legend(fontsize=7)
@@ -1163,7 +1390,6 @@ def vista_directivo():
         lbl_status.pack(fill="x", padx=20, pady=10); lista.pack(fill="both", expand=True, padx=20, pady=5); actualizar()
         canvas.bind_all("<MouseWheel>", lambda e: canvas.yview_scroll(int(-1*(e.delta/120)), "units"))
 
-    # ===== MODIFICACIÓN 1 - MARCO: AGREGAR ALUMNO CON LISTA + EDITAR / ELIMINAR / ACTUALIZAR =====
     def vista_agregar_alumno(parent):
         tk.Label(parent, text="➕ Agregar Alumno", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 20, "bold")).pack(anchor="w", padx=25, pady=(20,2))
         tk.Label(parent, text="El alumno que agregues aquí le aparecerá al docente en su lista de asistencia.", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 11)).pack(anchor="w", padx=25, pady=(0,15))
@@ -1199,10 +1425,6 @@ def vista_directivo():
             if agregar_un_alumno(entry_nombre.get(), grado_var.get(), num):
                 entry_nombre.delete(0,"end"); entry_num.delete(0,"end")
                 cargar_alumnos()
-                hijos = tree.get_children()
-                if hijos:
-                    tree.selection_set(hijos[0])
-                    tree.see(hijos[0])
         def editar():
             sel = tree.selection()
             if not sel:
@@ -1262,6 +1484,100 @@ def vista_directivo():
         tk.Button(btns, text="🔄 ACTUALIZAR", bg="#611232", fg="white", font=("Segoe UI", 11, "bold"), bd=0, pady=10, command=cargar_alumnos).pack(side="left", fill="x", expand=True, padx=(5,0))
         cargar_alumnos()
 
+    # ===== MODIFICACIÓN 2 - NUEVO: AGREGAR DOCENTE IGUALITO AL DE ALUMNO =====
+    def vista_agregar_docente(parent):
+        tk.Label(parent, text="👩‍🏫 Agregar Docente", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 20, "bold")).pack(anchor="w", padx=25, pady=(20,2))
+        tk.Label(parent, text="El docente que agregues aquí ya podrá iniciar sesión con su usuario y contraseña.", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 11)).pack(anchor="w", padx=25, pady=(0,15))
+        card = tk.Frame(parent, bg=BLANCO, highlightbackground="#EADDC8", highlightthickness=1, padx=20, pady=20); card.pack(fill="x", padx=25, pady=10)
+        tk.Label(card, text="Nombre completo del docente:", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 11, "bold")).pack(anchor="w")
+        entry_nombre = tk.Entry(card, font=("Segoe UI", 12)); entry_nombre.pack(fill="x", ipady=8, pady=6)
+        tk.Label(card, text="Usuario (ej: ana.1a):", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(8,0))
+        entry_usuario = tk.Entry(card, font=("Segoe UI", 12)); entry_usuario.pack(fill="x", ipady=8, pady=6)
+        tk.Label(card, text="Contraseña:", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(8,0))
+        entry_pass = tk.Entry(card, font=("Segoe UI", 12), show="•"); entry_pass.pack(fill="x", ipady=8, pady=6)
+        tk.Label(card, text="Grupo asignado:", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(8,0))
+        grupo_var = tk.StringVar(value="1° Primaria")
+        ttk.Combobox(card, textvariable=grupo_var, values=["1° Primaria","2° Primaria","3° Primaria","4° Primaria","5° Primaria","6° Primaria"], font=("Segoe UI", 11), state="readonly").pack(fill="x", ipady=4, pady=6)
+        tk.Label(parent, text="Docentes agregados:", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 13, "bold")).pack(anchor="w", padx=25, pady=(10,5))
+        cols = ("ID", "Nombre", "Usuario", "Grupo", "Estado")
+        tree = ttk.Treeview(parent, columns=cols, show="headings", height=10)
+        for c in cols: tree.heading(c, text=c)
+        tree.column("ID", width=60); tree.column("Nombre", width=220); tree.column("Usuario", width=150); tree.column("Grupo", width=160); tree.column("Estado", width=120)
+        tree.pack(fill="both", expand=True, padx=25, pady=5)
+        def cargar_docentes():
+            for i in tree.get_children(): tree.delete(i)
+            try:
+                con = conectar(); cur = con.cursor(dictionary=True)
+                cur.execute("SELECT id, nombre, usuario, grupo_asignado, estado FROM usuarios WHERE rol='docente' ORDER BY id DESC")
+                for r in cur.fetchall():
+                    tree.insert("", "end", values=(r['id'], r['nombre'], r['usuario'], r.get('grupo_asignado') or "", r['estado']), tags=(r['id'],))
+                con.close()
+            except Exception as e:
+                print("Error cargar docentes:", e)
+        def guardar():
+            if agregar_un_docente(entry_nombre.get(), entry_usuario.get(), entry_pass.get(), grupo_var.get()):
+                entry_nombre.delete(0,"end"); entry_usuario.delete(0,"end"); entry_pass.delete(0,"end")
+                cargar_docentes()
+        def editar():
+            sel = tree.selection()
+            if not sel:
+                messagebox.showwarning("Falta", "Selecciona un docente de la lista de abajo para editarlo"); return
+            vals = tree.item(sel[0])["values"]
+            doc_id, nombre_actual, usuario_actual, grupo_actual, estado_actual = vals[0], vals[1], vals[2], vals[3], vals[4]
+            ventana_editar = tk.Toplevel(ventana)
+            ventana_editar.title("Editar Docente")
+            ventana_editar.geometry("450x380")
+            ventana_editar.configure(bg=BLANCO)
+            tk.Label(ventana_editar, text="✏️ Editar Docente", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 14, "bold")).pack(pady=15)
+            tk.Label(ventana_editar, text="Nombre:", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 11, "bold")).pack(anchor="w", padx=20)
+            e_nom = tk.Entry(ventana_editar, font=("Segoe UI", 12)); e_nom.pack(fill="x", padx=20, pady=5); e_nom.insert(0, nombre_actual)
+            tk.Label(ventana_editar, text="Usuario:", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 11, "bold")).pack(anchor="w", padx=20)
+            e_usu = tk.Entry(ventana_editar, font=("Segoe UI", 12)); e_usu.pack(fill="x", padx=20, pady=5); e_usu.insert(0, usuario_actual)
+            tk.Label(ventana_editar, text="Nueva contraseña (déjala vacía si no la quieres cambiar):", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 11, "bold")).pack(anchor="w", padx=20)
+            e_pass = tk.Entry(ventana_editar, font=("Segoe UI", 12), show="•"); e_pass.pack(fill="x", padx=20, pady=5)
+            tk.Label(ventana_editar, text="Grupo asignado:", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 11, "bold")).pack(anchor="w", padx=20)
+            g_var = tk.StringVar(value=grupo_actual if grupo_actual else "1° Primaria")
+            ttk.Combobox(ventana_editar, textvariable=g_var, values=["1° Primaria","2° Primaria","3° Primaria","4° Primaria","5° Primaria","6° Primaria"], state="readonly", font=("Segoe UI", 11)).pack(fill="x", padx=20, pady=5)
+            def guardar_edicion():
+                nuevo_nombre = e_nom.get().strip()
+                nuevo_usuario = e_usu.get().strip().lower()
+                nueva_pass = e_pass.get().strip()
+                if not nuevo_nombre or not nuevo_usuario:
+                    messagebox.showwarning("Falta", "Escribe nombre y usuario"); 
+                try:
+                    con = conectar(); cur = con.cursor()
+                    if nueva_pass:
+                        cur.execute("UPDATE usuarios SET nombre=%s, usuario=%s, password=%s, grupo_asignado=%s WHERE id=%s AND rol='docente'", (nuevo_nombre, nuevo_usuario, nueva_pass, g_var.get(), doc_id))
+                    else:
+                        cur.execute("UPDATE usuarios SET nombre=%s, usuario=%s, grupo_asignado=%s WHERE id=%s AND rol='docente'", (nuevo_nombre, nuevo_usuario, g_var.get(), doc_id))
+                    con.commit(); con.close()
+                    cargar_docentes()
+                    ventana_editar.destroy()
+                    messagebox.showinfo("Listo", "Docente actualizado correctamente")
+                except Exception as e: messagebox.showerror("Error", str(e))
+            tk.Button(ventana_editar, text="GUARDAR CAMBIOS", bg="#611232", fg="white", font=("Segoe UI", 11, "bold"), bd=0, pady=10, command=guardar_edicion).pack(fill="x", padx=20, pady=15)
+        def eliminar():
+            sel = tree.selection()
+            if not sel:
+                messagebox.showwarning("Falta", "Selecciona un docente de la lista de abajo para eliminarlo"); return
+            vals = tree.item(sel[0])["values"]
+            if not messagebox.askyesno("¿Eliminar?", f"¿Seguro que quieres eliminar al docente {vals[1]} ({vals[2]})?\nYa no podrá entrar al sistema."):
+                return
+            try:
+                con = conectar(); cur = con.cursor()
+                cur.execute("DELETE FROM usuarios WHERE id=%s AND rol='docente'", (vals[0],))
+                con.commit(); con.close()
+                cargar_docentes()
+                messagebox.showinfo("Listo", "Docente eliminado")
+            except Exception as e: messagebox.showerror("Error", str(e))
+        tk.Button(card, text="AGREGAR DOCENTE", bg="#611232", fg="white", font=("Segoe UI", 12, "bold"), bd=0, pady=12, command=guardar).pack(fill="x", pady=12)
+        tk.Label(card, text="Tip: el usuario es con el que el docente va a entrar. Ej: ana.1a", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 9)).pack(anchor="w")
+        btns = tk.Frame(parent, bg=BLANCO); btns.pack(fill="x", padx=25, pady=10)
+        tk.Button(btns, text="✏️ EDITAR", bg=DORADO, fg=GUINDA, font=("Segoe UI", 11, "bold"), bd=0, pady=10, command=editar).pack(side="left", fill="x", expand=True, padx=(0,5))
+        tk.Button(btns, text="🗑️ ELIMINAR", bg="#B22222", fg="white", font=("Segoe UI", 11, "bold"), bd=0, pady=10, command=eliminar).pack(side="left", fill="x", expand=True, padx=5)
+        tk.Button(btns, text="🔄 ACTUALIZAR", bg="#611232", fg="white", font=("Segoe UI", 11, "bold"), bd=0, pady=10, command=cargar_docentes).pack(side="left", fill="x", expand=True, padx=(5,0))
+        cargar_docentes()
+
     def vista_carga_masiva(parent):
         tk.Label(parent, text="📂 Carga Masiva de Excel", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 20, "bold")).pack(anchor="w", padx=25, pady=(20,2))
         tk.Label(parent, text="Sube UN SOLO Excel con 2 pestañas: Alumnos + Docentes.", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 11)).pack(anchor="w", padx=25, pady=(0,5))
@@ -1286,7 +1602,6 @@ def vista_directivo():
             tk.Label(card, text=f"Alumnos actuales en la base: {total}", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=8)
         except: pass
 
-    # Cambio de Marco Mendoza - Vista Acerca de
     def vista_acerca(parent):
         tk.Label(parent, text="ℹ️ Acerca de", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 20, "bold")).pack(anchor="w", padx=25, pady=(20,2))
         tk.Label(parent, text="Sistema Alerta Temprana - Primaria Nezahualcóyotl", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 11)).pack(anchor="w", padx=25)
@@ -1305,8 +1620,10 @@ def vista_directivo():
         elif op == "Docentes": vista_control_docentes(contenido)
         elif op == "Reportes": vista_reportes_director(contenido)
         elif op == "AgregarAlumno": vista_agregar_alumno(contenido)
+        elif op == "AgregarDocente": vista_agregar_docente(contenido)
         elif op == "CargaMasiva": vista_carga_masiva(contenido)
         elif op == "Diccionario": vista_diccionario(contenido)
+        elif op == "Configuración": pass
         elif op == "Alertas": vista_motor_alertas(contenido)
         elif op == "Dashboard": vista_dashboard_kpis(contenido)
         elif op == "Aprobar": vista_aprobar_cuentas(contenido)
@@ -1323,6 +1640,7 @@ def vista_directivo():
     btn_menu("Docentes", "Docentes")
     btn_menu("Reportes", "Reportes")
     btn_menu("➕ Agregar Alumno", "AgregarAlumno")
+    btn_menu("👩‍🏫 Agregar Docente", "AgregarDocente")
     btn_menu("📂 Carga Masiva Excel", "CargaMasiva")
     btn_menu("📖 Diccionario Bilingüe", "Diccionario")
     btn_menu("Configuración", "Config")
@@ -1336,8 +1654,7 @@ def vista_directivo():
     try:
         alertas_top = obtener_alertas_activas()
         rojas_top = sum(1 for a in alertas_top if a['nivel']=='Alto')
-        # MODIFICACIÓN 2 - MARCO: Botón verde metido para adentro para que no sobresalga
-        tk.Button(ventana, text=f"🔔 {len(alertas_top)}  •  🔴 {rojas_top}", bg="#B22222" if rojas_top>0 else "#2E7D32", fg="white", font=("Segoe UI", 10, "bold"), bd=0, padx=12, pady=5, cursor="hand2", command=lambda: mostrar_director("Alertas", botones_director[9])).place(relx=1.0, x=-25, y=10, anchor="ne")
+        tk.Button(ventana, text=f"🔔 {len(alertas_top)}  •  🔴 {rojas_top}", bg="#B22222" if rojas_top>0 else "#2E7D32", fg="white", font=("Segoe UI", 10, "bold"), bd=0, padx=12, pady=5, cursor="hand2", command=lambda: mostrar_director("Alertas", botones_director[10])).place(relx=1.0, x=-25, y=10, anchor="ne")
     except: pass
     mostrar_director("Resumen", botones_director[0])
 
@@ -1346,168 +1663,3 @@ ventana.state('zoomed')
 ventana.configure(bg=BEIGE)
 pantalla_login()
 ventana.mainloop()
-
-"""
-CREATE DATABASE IF NOT EXISTS alerta_temprana
-  CHARACTER SET utf8mb4
-   COLLATE utf8mb4_unicode_ci;
-
-USE alerta_temprana;
-
--- ------------------------------------------------------------
--- 1. USUARIOS: director y docentes
--- ------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS usuarios (
-    id INT NOT NULL AUTO_INCREMENT,
-    nombre VARCHAR(150) NOT NULL,
-    usuario VARCHAR(80) NOT NULL,
-    password VARCHAR(255) NOT NULL,
-    rol ENUM('director','docente') NOT NULL DEFAULT 'docente',
-    grupo_asignado VARCHAR(80) DEFAULT '',
-    estado ENUM('pendiente','aprobado','rechazado') NOT NULL DEFAULT 'aprobado',
-    fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
-    UNIQUE KEY uq_usuarios_usuario (usuario),
-    KEY idx_usuarios_rol_estado (rol, estado)
-) ENGINE=InnoDB;
-
--- ------------------------------------------------------------
--- 2. GRADOS: los seis grupos de primaria
--- ------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS grados (
-    id INT NOT NULL AUTO_INCREMENT,
-    nombre VARCHAR(80) NOT NULL,
-    total_alumnos INT NOT NULL DEFAULT 0,
-    PRIMARY KEY (id),
-    UNIQUE KEY uq_grados_nombre (nombre)
-) ENGINE=InnoDB;
-
-INSERT IGNORE INTO grados (nombre, total_alumnos) VALUES
-('1° Primaria', 0),
-('2° Primaria', 0),
-('3° Primaria', 0),
-('4° Primaria', 0),
-('5° Primaria', 0),
-('6° Primaria', 0);
-
--- ------------------------------------------------------------
--- 3. ALUMNOS
--- ------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS alumnos (
-    id INT NOT NULL AUTO_INCREMENT,
-    grado_id INT NOT NULL,
-    numero_lista INT NOT NULL,
-    nombre_completo VARCHAR(180) NOT NULL,
-    fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
-    UNIQUE KEY uq_alumno_lista_grado (grado_id, numero_lista),
-    KEY idx_alumnos_nombre (nombre_completo),
-    CONSTRAINT fk_alumnos_grados
-      FOREIGN KEY (grado_id) REFERENCES grados(id)
-      ON UPDATE CASCADE ON DELETE RESTRICT
-) ENGINE=InnoDB;
-
--- ------------------------------------------------------------
--- 4. ASISTENCIA DE ALUMNOS
--- ------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS asistencia (
-    id INT NOT NULL AUTO_INCREMENT,
-    alumno_id INT NOT NULL,
-    fecha DATE NOT NULL,
-    hora_llegada TIME DEFAULT NULL,
-    estado ENUM('Asistio','Falto','Retardo') NOT NULL DEFAULT 'Asistio',
-    tiene_incidencia TINYINT(1) NOT NULL DEFAULT 0,
-    fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
-    UNIQUE KEY uq_asistencia_alumno_fecha (alumno_id, fecha),
-    KEY idx_asistencia_fecha_estado (fecha, estado),
-    CONSTRAINT fk_asistencia_alumnos
-      FOREIGN KEY (alumno_id) REFERENCES alumnos(id)
-      ON UPDATE CASCADE ON DELETE CASCADE
-) ENGINE=InnoDB;
-
--- ------------------------------------------------------------
--- 5. JUSTIFICANTES DE FALTAS
--- ------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS justificantes (
-    id INT NOT NULL AUTO_INCREMENT,
-    alumno_nombre VARCHAR(180) NOT NULL,
-    grado_grupo VARCHAR(80) NOT NULL,
-    docente VARCHAR(150) NOT NULL,
-    fecha_falta DATE NOT NULL,
-    num_dias INT NOT NULL DEFAULT 1,
-    motivo VARCHAR(120) NOT NULL,
-    descripcion TEXT,
-    tutor VARCHAR(150) NOT NULL,
-    telefono VARCHAR(30) DEFAULT '',
-    fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
-    KEY idx_justificantes_fecha (fecha_falta),
-    KEY idx_justificantes_alumno (alumno_nombre)
-) ENGINE=InnoDB;
-
--- ------------------------------------------------------------
--- 6. REPORTES Y ALERTAS DE RIESGO
--- ------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS reportes_alerta (
-    id INT NOT NULL AUTO_INCREMENT,
-    alumno_nombre VARCHAR(180) NOT NULL,
-    grado_grupo VARCHAR(80) NOT NULL,
-    docente VARCHAR(150) NOT NULL,
-    fecha DATE NOT NULL,
-    tipo VARCHAR(100) NOT NULL,
-    nivel_riesgo ENUM('Bajo','Medio','Alto') NOT NULL DEFAULT 'Medio',
-    descripcion TEXT,
-    accion_propuesta TEXT,
-    generar_apercibimiento TINYINT(1) NOT NULL DEFAULT 0,
-    generar_plan TINYINT(1) NOT NULL DEFAULT 0,
-    fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
-    KEY idx_reportes_fecha (fecha),
-    KEY idx_reportes_riesgo (nivel_riesgo),
-    KEY idx_reportes_alumno (alumno_nombre)
-) ENGINE=InnoDB;
-
--- ------------------------------------------------------------
--- 7. CONTROL DE ASISTENCIA DE DOCENTES
--- ------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS control_docente (
-    id INT NOT NULL AUTO_INCREMENT,
-    docente VARCHAR(150) NOT NULL,
-    materia_grupo VARCHAR(150) NOT NULL DEFAULT 'General',
-    estado ENUM('Asistencia','Retardo','Falta') NOT NULL,
-    fecha_hora DATETIME NOT NULL,
-    PRIMARY KEY (id),
-    KEY idx_control_docente_fecha (fecha_hora),
-    KEY idx_control_docente_nombre (docente)
-) ENGINE=InnoDB;
-
--- ------------------------------------------------------------
--- 8. ACTUALIZAR CONTADORES DE ALUMNOS POR GRADO
--- ------------------------------------------------------------
-UPDATE grados g
-SET total_alumnos = (
-    SELECT COUNT(*) FROM alumnos a WHERE a.grado_id = g.id
-);
-
--- ------------------------------------------------------------
--- 9. CUENTA INICIAL DEL DIRECTOR
--- ------------------------------------------------------------
-INSERT IGNORE INTO usuarios
-    (nombre, usuario, password, rol, grupo_asignado, estado)
-VALUES
-    ('Director General', 'director', 'Director2026', 'director', '', 'aprobado');
-
--- ------------------------------------------------------------
--- 10. COMPROBACION DE TABLAS Y CUENTAS
--- ------------------------------------------------------------
-SHOW TABLES;
-SELECT id, nombre, usuario, rol, grupo_asignado, estado
-FROM usuarios
-ORDER BY id;
-
-SELECT id, nombre, total_alumnos
-FROM grados
-ORDER BY id;
-
-"""
