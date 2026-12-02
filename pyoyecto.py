@@ -49527,28 +49527,34 @@ def pantalla_login():
     tk.Label(izq, text="Ciclo 2025 - 2026", bg="#611232", fg=DORADO, font=("Segoe UI", 9, "bold")).pack(side="bottom", pady=20)
     der=tk.Frame(main, bg=BEIGE); der.pack(side="right", fill="both", expand=True)
     canvas=tk.Canvas(der, bg=BEIGE, highlightthickness=0); scrollbar=tk.Scrollbar(der, orient="vertical", command=canvas.yview); scroll_frame=tk.Frame(canvas, bg=BEIGE)
-    scroll_frame.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all"))); win_id=canvas.create_window((0,0), window=scroll_frame, anchor="n")
+    scroll_frame.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all"))); win_id=canvas.create_window((0,0), window=scroll_frame, anchor="nw")
     canvas.bind("<Configure>", lambda e: canvas.itemconfig(win_id, width=e.width)); canvas.configure(yscrollcommand=scrollbar.set)
     canvas.pack(side="left", fill="both", expand=True); scrollbar.pack(side="right", fill="y")
-    sombra=tk.Frame(scroll_frame, bg="#E5DCCB", padx=2, pady=2); sombra.pack(padx=20, pady=20)
-    card=tk.Frame(sombra, bg=BLANCO, highlightbackground=DORADO, highlightthickness=2, padx=35, pady=25); card.pack(fill="both", expand=True)
+    # La tarjeta se mantiene centrada horizontalmente dentro del panel de acceso.
+    sombra=tk.Frame(scroll_frame, bg="#E5DCCB", padx=2, pady=2); sombra.pack(padx=20, pady=35, anchor="n")
+    card=tk.Frame(sombra, bg=BLANCO, highlightbackground=DORADO, highlightthickness=2, padx=42, pady=30, width=470, height=430); card.pack(fill="both", expand=True)
+    card.pack_propagate(False)
     tk.Label(card, text="👋 ¡Bienvenido!", bg=BLANCO, fg="#611232", font=("Segoe UI", 18, "bold")).pack()
-    tk.Label(card, text="INICIAR SESIÓN", font=("Segoe UI", 11, "bold"), bg=BLANCO, fg="#8A7A70").pack(pady=(0,15))
-    tk.Label(card, text="👤  Usuario:", bg=BLANCO, font=("Segoe UI", 11, "bold"), anchor="w").pack(fill="x")
+    tk.Label(card, text="INICIAR SESIÓN", font=("Segoe UI", 11, "bold"), bg=BLANCO, fg="#8A7A70").pack(pady=(0,18))
+    tk.Label(card, text="👤  Usuario:", bg=BLANCO, font=("Segoe UI", 11, "bold"), anchor="w").pack(fill="x", pady=(0,2))
     global entrada_user, entrada_pass
     entrada_user=tk.Entry(card, font=("Segoe UI", 12), bg="#FFFBF5", bd=0, highlightthickness=2, highlightbackground="#D9C5A0", highlightcolor="#611232", width=38)
-    entrada_user.pack(fill="x", ipady=11, pady=5); entrada_user.insert(0,"Escribe tu usuario..."); entrada_user.config(fg="#AAAAAA")
+    entrada_user.pack(fill="x", ipady=11, pady=(3,13)); entrada_user.insert(0,"Escribe tu usuario..."); entrada_user.config(fg="#AAAAAA")
     def limpiar_usuario(e):
         if entrada_user.get()=="Escribe tu usuario...": entrada_user.delete(0,"end"); entrada_user.config(fg=GUINDA)
     entrada_user.bind("<FocusIn>", limpiar_usuario)
-    tk.Label(card, text="🔒  Contraseña:", bg=BLANCO, font=("Segoe UI", 11, "bold"), anchor="w").pack(fill="x")
-    fila_pass=tk.Frame(card, bg=BLANCO); fila_pass.pack(fill="x", pady=5)
-    entrada_pass=tk.Entry(fila_pass, font=("Segoe UI", 12), show="•", bg="#FFFBF5", bd=0, highlightthickness=2, highlightbackground="#D9C5A0", highlightcolor="#611232")
-    entrada_pass.pack(side="left", fill="x", expand=True, ipady=11)
+    # Un solo label contiene el texto de contraseña y el icono del ojo.
+    lbl_contrasena=tk.Label(card, text="🔒  Contraseña:     👁️", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 11, "bold"), anchor="w", cursor="hand2")
+    lbl_contrasena.pack(fill="x", pady=(0,2))
+    fila_pass=tk.Frame(card, bg=BLANCO); fila_pass.pack(fill="x", pady=(3,5))
+    entrada_pass=tk.Entry(fila_pass, font=("Segoe UI", 12), show="•", bg="#FFFBF5", bd=0, highlightthickness=2, highlightbackground="#D9C5A0", highlightcolor="#611232", width=38)
+    entrada_pass.pack(fill="x", expand=True, ipady=11)
     ver_var=tk.BooleanVar(value=False)
-    def ver_pass():
-        ver_var.set(not ver_var.get()); entrada_pass.config(show="" if ver_var.get() else "•"); btn_ojo.config(text="🙈" if ver_var.get() else "👁️")
-    btn_ojo=tk.Button(fila_pass, text="👁️", bg=BEIGE_CLARO, fg=GUINDA, font=("Segoe UI", 12), bd=0, padx=10, cursor="hand2", command=ver_pass); btn_ojo.pack(side="right", padx=(5,0), ipady=5)
+    def ver_pass(event=None):
+        ver_var.set(not ver_var.get())
+        entrada_pass.config(show="" if ver_var.get() else "•")
+        lbl_contrasena.config(text="🔒  Contraseña:     🙈" if ver_var.get() else "🔒  Contraseña:     👁️")
+    lbl_contrasena.bind("<Button-1>", ver_pass)
     btn_entrar=tk.Button(card, text="ENTRAR  →", bg="#611232", fg="white", font=("Segoe UI", 13, "bold"), bd=0, pady=13, cursor="hand2", command=login); btn_entrar.pack(fill="x", pady=12)
     btn_entrar.bind("<Enter>", lambda e: btn_entrar.config(bg="#8B1A4A")); btn_entrar.bind("<Leave>", lambda e: btn_entrar.config(bg="#611232"))
     tk.Frame(card, bg="#EADDC8", height=1).pack(fill="x", pady=10)
@@ -50054,217 +50060,3 @@ ventana.state('zoomed')
 ventana.configure(bg=BEIGE)
 pantalla_login()
 ventana.mainloop()
-
-
-"""
-
-
-CREATE DATABASE IF NOT EXISTS alerta_temprana CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE alerta_temprana;
-
-DROP TABLE IF EXISTS calificaciones;
-DROP TABLE IF EXISTS control_docente;
-DROP TABLE IF EXISTS reportes_alerta;
-DROP TABLE IF EXISTS justificantes;
-DROP TABLE IF EXISTS asistencia;
-DROP TABLE IF EXISTS alumnos;
-DROP TABLE IF EXISTS usuarios;
-DROP TABLE IF EXISTS grados;
-
-CREATE TABLE grados (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  nombre VARCHAR(100) NOT NULL UNIQUE,
-  total_alumnos INT DEFAULT 0
-);
-
-CREATE TABLE usuarios (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  nombre VARCHAR(200) NOT NULL,
-  usuario VARCHAR(100) NOT NULL UNIQUE,
-  password VARCHAR(100) NOT NULL,
-  rol VARCHAR(20) NOT NULL DEFAULT 'docente',
-  grupo_asignado VARCHAR(100) DEFAULT ''
-);
-
-CREATE TABLE alumnos (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  grado_id INT NOT NULL,
-  numero_lista INT NOT NULL,
-  nombre_completo VARCHAR(200) NOT NULL,
-  FOREIGN KEY (grado_id) REFERENCES grados(id)
-);
-
-CREATE TABLE asistencia (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  alumno_id INT NOT NULL,
-  fecha DATE NOT NULL,
-  hora_llegada VARCHAR(20) DEFAULT '',
-  estado VARCHAR(20) DEFAULT 'Asistio',
-  tiene_incidencia TINYINT(1) DEFAULT 0,
-  UNIQUE KEY uk_asistencia (alumno_id, fecha),
-  FOREIGN KEY (alumno_id) REFERENCES alumnos(id)
-);
-
-CREATE TABLE justificantes (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  alumno_nombre VARCHAR(200) NOT NULL,
-  grado_grupo VARCHAR(100),
-  docente VARCHAR(200),
-  fecha_falta DATE,
-  num_dias INT DEFAULT 1,
-  motivo VARCHAR(100),
-  descripcion TEXT,
-  tutor VARCHAR(200),
-  telefono VARCHAR(20),
-  fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE reportes_alerta (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  alumno_nombre VARCHAR(200) NOT NULL,
-  grado_grupo VARCHAR(100),
-  docente VARCHAR(200),
-  fecha DATE,
-  tipo VARCHAR(100),
-  nivel_riesgo VARCHAR(20),
-  descripcion TEXT,
-  accion_propuesta TEXT,
-  generar_apercibimiento TINYINT(1) DEFAULT 0,
-  generar_plan TINYINT(1) DEFAULT 0,
-  fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE control_docente (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  docente VARCHAR(200),
-  materia_grupo VARCHAR(100),
-  estado VARCHAR(20),
-  fecha_hora DATETIME
-);
-
-CREATE TABLE calificaciones (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  alumno_nombre VARCHAR(200) NOT NULL,
-  grado_grupo VARCHAR(100),
-  docente VARCHAR(200),
-  materia VARCHAR(100),
-  bimestre VARCHAR(20),
-  calificacion DECIMAL(4,1) DEFAULT 0,
-  comentario TEXT,
-  fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-INSERT INTO grados (id, nombre, total_alumnos) VALUES
-(1, '1° Primaria', 10),
-(2, '2° Primaria', 10),
-(3, '3° Primaria', 10),
-(4, '4° Primaria', 10),
-(5, '5° Primaria', 10),
-(6, '6° Primaria', 10);
-
-INSERT INTO usuarios (id, nombre, usuario, password, rol, grupo_asignado) VALUES
-(1, 'Director', 'director', 'DIR123', 'director', ''),
-(2, 'Profa. Ana', 'ana.1a', 'ANA-1A-2026', 'docente', '1° Primaria'),
-(3, 'Profe. Luis', 'luis.2a', 'LUIS-2A-2026', 'docente', '2° Primaria'),
-(4, 'Profa. Maria', 'maria.3a', 'MARIA-3A-2026', 'docente', '3° Primaria'),
-(5, 'Profe. Jose', 'jose.4a', 'JOSE-4A-2026', 'docente', '4° Primaria'),
-(6, 'Profe. Pedro', 'pedro.5a', 'PEDRO-5A-2026', 'docente', '5° Primaria'),
-(7, 'Profa. Sofia', 'sofia.6a', 'SOFIA-6A-2026', 'docente', '6° Primaria');
-
-INSERT INTO alumnos (id, grado_id, numero_lista, nombre_completo) VALUES
-(1, 1, 1, 'Juan Perez Lopez'),
-(2, 1, 2, 'Maria Lopez Garcia'),
-(3, 1, 3, 'Carlos Ruiz Hernandez'),
-(4, 1, 4, 'Ana Sofia Torres Diaz'),
-(5, 1, 5, 'Luis Gomez Sanchez'),
-(6, 1, 6, 'Sofia Ramirez Cruz'),
-(7, 1, 7, 'Diego Alvarez Reyes'),
-(8, 1, 8, 'Valeria Castro Mendez'),
-(9, 1, 9, 'Miguel Herrera Vega'),
-(10, 1, 10, 'Camila Jimenez Rojas'),
-(11, 2, 1, 'Andres Morales Flores'),
-(12, 2, 2, 'Daniela Ortiz Pena'),
-(13, 2, 3, 'Jorge Salinas Campos'),
-(14, 2, 4, 'Fernanda Delgado Soto'),
-(15, 2, 5, 'Ricardo Vargas Leon'),
-(16, 2, 6, 'Paula Navarro Aguilar'),
-(17, 2, 7, 'Emiliano Reyes Luna'),
-(18, 2, 8, 'Isabella Mendoza Ortiz'),
-(19, 2, 9, 'Mateo Herrera Cruz'),
-(20, 2, 10, 'Lucia Fernandez Ortiz'),
-(21, 3, 1, 'Pedro Martinez Luna'),
-(22, 3, 2, 'Elena Vazquez Torres'),
-(23, 3, 3, 'Sebastian Cruz Ramos'),
-(24, 3, 4, 'Renata Lopez Mendoza'),
-(25, 3, 5, 'Gabriel Soto Hernandez'),
-(26, 3, 6, 'Victoria Jimenez Vega'),
-(27, 3, 7, 'Leonardo Diaz Campos'),
-(28, 3, 8, 'Martina Rojas Pena'),
-(29, 3, 9, 'Alejandro Castro Reyes'),
-(30, 3, 10, 'Regina Morales Diaz'),
-(31, 4, 1, 'Santiago Flores Garcia'),
-(32, 4, 2, 'Ximena Aguilar Lopez'),
-(33, 4, 3, 'Bruno Navarro Cruz'),
-(34, 4, 4, 'Zoe Ramirez Soto'),
-(35, 4, 5, 'Iker Mendoza Luna'),
-(36, 4, 6, 'Alondra Torres Pena'),
-(37, 4, 7, 'Gael Ortiz Hernandez'),
-(38, 4, 8, 'Danna Vega Morales'),
-(39, 4, 9, 'Thiago Sanchez Reyes'),
-(40, 4, 10, 'Aitana Leon Jimenez'),
-(41, 5, 1, 'Maximiliano Pena Diaz'),
-(42, 5, 2, 'Carolina Soto Reyes'),
-(43, 5, 3, 'Felipe Garcia Cruz'),
-(44, 5, 4, 'Natalia Herrera Lopez'),
-(45, 5, 5, 'Omar Alvarez Torres'),
-(46, 5, 6, 'Julieta Mendez Campos'),
-(47, 5, 7, 'Rodrigo Vega Soto'),
-(48, 5, 8, 'Andrea Diaz Flores'),
-(49, 5, 9, 'Ivan Cruz Pena'),
-(50, 5, 10, 'Monica Reyes Aguilar'),
-(51, 6, 1, 'Kevin Lopez Ramos'),
-(52, 6, 2, 'Bianca Torres Mendez'),
-(53, 6, 3, 'Alan Sanchez Vega'),
-(54, 6, 4, 'Samantha Ortiz Luna'),
-(55, 6, 5, 'Eduardo Jimenez Cruz'),
-(56, 6, 6, 'Karla Herrera Diaz'),
-(57, 6, 7, 'Oscar Mendoza Reyes'),
-(58, 6, 8, 'Liliana Pena Torres'),
-(59, 6, 9, 'Hugo Delgado Lopez'),
-(60, 6, 10, 'Diana Vargas Soto');
-
-INSERT INTO asistencia (alumno_id, fecha, hora_llegada, estado, tiene_incidencia) VALUES
-(1, CURDATE(), '07:58:00', 'Asistio', 0),
-(2, CURDATE(), '08:02:00', 'Asistio', 0),
-(3, CURDATE(), '', 'Falto', 0),
-(4, CURDATE(), '08:15:00', 'Retardo', 0),
-(11, CURDATE(), '08:00:00', 'Asistio', 0),
-(12, CURDATE(), '', 'Falto', 0),
-(21, CURDATE(), '08:01:00', 'Asistio', 0),
-(31, CURDATE(), '07:59:00', 'Asistio', 0),
-(41, CURDATE(), '08:00:00', 'Asistio', 0),
-(51, CURDATE(), '08:03:00', 'Asistio', 0);
-
-INSERT INTO justificantes (alumno_nombre, grado_grupo, docente, fecha_falta, num_dias, motivo, descripcion, tutor, telefono) VALUES
-('Carlos Ruiz Hernandez', '1° Primaria', 'Profa. Ana', CURDATE(), 1, 'Enfermedad', 'Gripe, fiebre', 'Mama de Carlos', '5512345678'),
-('Daniela Ortiz Pena', '2° Primaria', 'Profe. Luis', CURDATE(), 2, 'Cita médica', 'Cita con pediatra', 'Papa de Daniela', '5598765432');
-
-INSERT INTO reportes_alerta (alumno_nombre, grado_grupo, docente, fecha, tipo, nivel_riesgo, descripcion, accion_propuesta, generar_apercibimiento, generar_plan) VALUES
-('Carlos Ruiz Hernandez', '1° Primaria', 'Profa. Ana', CURDATE(), 'Inasistencia', 'Alto', 'Falta 3 veces en la semana', 'Hablar con tutor y plan de recuperacion', 1, 1),
-('Daniela Ortiz Pena', '2° Primaria', 'Profe. Luis', CURDATE(), 'No entrega tareas', 'Medio', 'No entrega tareas 2 veces', 'Reforzamiento en clase', 0, 1);
-
-INSERT INTO control_docente (docente, materia_grupo, estado, fecha_hora) VALUES
-('Profa. Ana L.', 'Matemáticas 1° Primaria', 'Asistencia', NOW()),
-('Profe. Luis G.', 'Español 2° Primaria', 'Asistencia', NOW()),
-('Profa. Maria P.', 'Ciencias 3° Primaria', 'Retardo', NOW()),
-('Profe. Jose T.', 'Historia 4° Primaria', 'Asistencia', NOW()),
-('Profe. Pedro M.', 'Matemáticas 5° Primaria', 'Falta', NOW()),
-('Profa. Sofia R.', 'Español 6° Primaria', 'Asistencia', NOW());
-
-INSERT INTO calificaciones (alumno_nombre, grado_grupo, docente, materia, bimestre, calificacion, comentario) VALUES
-('Juan Perez Lopez', '1° Primaria', 'Profa. Ana', 'Español', '1er Bimestre', 9.0, 'Buen avance'),
-('Carlos Ruiz Hernandez', '1° Primaria', 'Profa. Ana', 'Matemáticas', '1er Bimestre', 7.5, 'Necesita apoyo'),
-('Daniela Ortiz Pena', '2° Primaria', 'Profe. Luis', 'Español', '1er Bimestre', 8.5, '');
-
-"""
-
