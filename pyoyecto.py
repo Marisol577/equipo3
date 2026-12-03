@@ -49739,7 +49739,7 @@ def vista_directivo():
             cur.execute("SELECT a.nombre_completo, COUNT(*) as c FROM asistencia s JOIN alumnos a ON a.id=s.alumno_id WHERE s.estado='Falto' GROUP BY a.nombre_completo ORDER BY c DESC LIMIT 5"); top=cur.fetchall(); con.close()
             fig, axes=plt.subplots(1,3, figsize=(9,2.8)); fig.patch.set_facecolor(BLANCO)
             # CAMBIO: COLOR DEL NUMERO DE LA GRAFICA - ahora blanco en negrita con borde, se ve bien sobre guinda/rojo/dorado
-            wedges, texts, autotexts = axes[0].pie([asist,falt,ret] if (asist+falt+ret)>0 else [1], labels=["Asistió","Faltó","Retardo"] if (asist+falt+ret)>0 else ["Sin datos"], colors=["#4E0F27","#C9A86A","#B22222"], autopct="%1.0f%%", textprops=dict(color="#4E0F27", fontsize=10, fontweight="bold"), pctdistance=0.75)
+            wedges, texts, autotexts = axes[0].pie([asist,falt,ret] if (asist+falt+ret)>0 else [1], labels=["Asistió","Faltó","Retardo"] if (asist+falt+ret)>0 else ["Sin datos"], colors=["#4E0F27","#C9A86A","#B22222"], autopct="%1.0f%%", textprops=dict(color="#4E0F27", fontsize=10, fontweight="bold"), pctdistance=0.55)
             for t in autotexts:
                 t.set_color("white"); t.set_fontsize(12); t.set_fontweight("bold")
     
