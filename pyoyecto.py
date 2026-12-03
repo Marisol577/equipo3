@@ -5,6 +5,16 @@ import mysql.connector
 import os
 import shutil
 import webbrowser
+import io
+
+# Visualización de PDF dentro de Tkinter
+try:
+    import fitz  # Se instala con: pip install pymupdf
+    from PIL import Image, ImageTk  # Se instala con: pip install pillow
+except ImportError:
+    fitz = None
+    Image = None
+    ImageTk = None
 
 try:
     import openpyxl
@@ -49319,70 +49329,206 @@ def guardar_pdf_integrado(datos, nombre_archivo):
 
     return ruta
 
-def abrir_diccionario(datos, nombre_archivo, idioma):
+def obtener_bytes_pdf(datos):
+    """Recupera los bytes del PDF que está integrado en el programa."""
+    return zlib.decompress(base64.b64decode(datos))
+
+
+def descargar_diccionario(datos, nombre_archivo, idioma):
+    """Permite guardar una copia del diccionario en la ubicación elegida."""
     try:
-        ruta = guardar_pdf_integrado(datos, nombre_archivo)
-        if os.name == "nt":
-            os.startfile(ruta)
-        else:
-            webbrowser.open("file://" + os.path.abspath(ruta))
-    except Exception as e:
-        messagebox.showerror(
-            "Error",
-            f"No se pudo abrir el diccionario de {idioma}: {e}"
+        contenido = obtener_bytes_pdf(datos)
+        ruta = filedialog.asksaveasfilename(
+            title=f"Guardar diccionario de {idioma}",
+            defaultextension=".pdf",
+            initialfile=nombre_archivo,
+            filetypes=[("Documento PDF", "*.pdf")]
         )
+        if not ruta:
+            return
+        with open(ruta, "wb") as archivo:
+            archivo.write(contenido)
+        messagebox.showinfo("Descarga completa", f"El diccionario se guardó correctamente en:\n{ruta}")
+    except Exception as e:
+        messagebox.showerror("Error al descargar", f"No se pudo guardar el diccionario de {idioma}:\n{e}")
+
+#Marisol modificó la vista de diccionario
+def mostrar_pdf_en_tkinter(parent, datos, nombre_archivo, idioma, volver):
+    """Muestra las páginas del PDF dentro del panel de Tkinter."""
+    for widget in parent.winfo_children():
+        widget.destroy()
+
+    if fitz is None or Image is None or ImageTk is None:
+        tk.Label(
+            parent,
+            text="Para visualizar los diccionarios dentro de Tkinter instala estas librerías:\n\npip install pymupdf pillow",
+            bg=BLANCO, fg=GUINDA, font=("Segoe UI", 12, "bold"),
+            justify="center"
+        ).pack(expand=True, padx=25, pady=30)
+        tk.Button(
+            parent, text="← Volver a los diccionarios", bg="#611232",
+            fg="white", bd=0, padx=18, pady=10, cursor="hand2",
+            command=volver
+        ).pack(pady=15)
+        return
+
+    barra = tk.Frame(parent, bg=BLANCO)
+    barra.pack(fill="x", padx=20, pady=(15, 8))
+
+    tk.Label(
+        barra, text=f"📖 Diccionario de {idioma.capitalize()}",
+        bg=BLANCO, fg=GUINDA, font=("Segoe UI", 17, "bold")
+    ).pack(side="left")
+
+    tk.Button(
+        barra, text="⬇ Descargar PDF", bg=DORADO, fg=GUINDA,
+        activebackground="#D8B95F", font=("Segoe UI", 10, "bold"),
+        bd=0, padx=14, pady=9, cursor="hand2",
+        command=lambda: descargar_diccionario(datos, nombre_archivo, idioma)
+    ).pack(side="right", padx=(8, 0))
+
+    tk.Button(
+        barra, text="← Volver", bg="#611232", fg="white",
+        activebackground="#7A1B42", font=("Segoe UI", 10, "bold"),
+        bd=0, padx=14, pady=9, cursor="hand2", command=volver
+    ).pack(side="right")
+
+    visor = tk.Frame(parent, bg="#EDE6D9")
+    visor.pack(fill="both", expand=True, padx=20, pady=(0, 18))
+
+    canvas = tk.Canvas(visor, bg="#D8D2C8", highlightthickness=0)
+    scroll_y = tk.Scrollbar(visor, orient="vertical", command=canvas.yview)
+    scroll_x = tk.Scrollbar(visor, orient="horizontal", command=canvas.xview)
+    canvas.configure(yscrollcommand=scroll_y.set, xscrollcommand=scroll_x.set)
+
+    scroll_y.pack(side="right", fill="y")
+    scroll_x.pack(side="bottom", fill="x")
+    canvas.pack(side="left", fill="both", expand=True)
+
+    paginas_frame = tk.Frame(canvas, bg="#D8D2C8")
+    ventana_canvas = canvas.create_window((0, 0), window=paginas_frame, anchor="nw")
+
+    def actualizar_scroll(_event=None):
+        canvas.configure(scrollregion=canvas.bbox("all"))
+
+    paginas_frame.bind("<Configure>", actualizar_scroll)
+
+    def rueda_mouse(event):
+        canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
+
+    canvas.bind("<MouseWheel>", rueda_mouse)
+
+    try:
+        contenido_pdf = obtener_bytes_pdf(datos)
+        documento = fitz.open(stream=contenido_pdf, filetype="pdf")
+
+        if documento.page_count == 0:
+            raise ValueError("El documento PDF no contiene páginas.")
+
+        parent.update_idletasks()
+        ancho_disponible = max(500, min(950, parent.winfo_width() - 95))
+        imagenes = []
+
+        for numero, pagina in enumerate(documento, start=1):
+            pixmap = pagina.get_pixmap(matrix=fitz.Matrix(1.35, 1.35), alpha=False)
+            imagen = Image.frombytes("RGB", (pixmap.width, pixmap.height), pixmap.samples)
+
+            if imagen.width > ancho_disponible:
+                nuevo_alto = int(imagen.height * (ancho_disponible / imagen.width))
+                imagen = imagen.resize(
+                    (ancho_disponible, nuevo_alto),
+                    Image.Resampling.LANCZOS
+                )
+
+            foto = ImageTk.PhotoImage(imagen)
+            imagenes.append(foto)
+
+            tk.Label(
+                paginas_frame, text=f"Página {numero}",
+                bg="#D8D2C8", fg=GUINDA,
+                font=("Segoe UI", 9, "bold")
+            ).pack(pady=(12, 3))
+
+            tk.Label(
+                paginas_frame, image=foto, bg="white",
+                bd=1, relief="solid"
+            ).pack(padx=12, pady=(0, 12))
+
+        # Mantiene vivas las imágenes mientras el PDF esté abierto.
+        paginas_frame.imagenes_pdf = imagenes
+        documento.close()
+        canvas.configure(scrollregion=canvas.bbox("all"))
+
+    except Exception as e:
+        for widget in paginas_frame.winfo_children():
+            widget.destroy()
+        tk.Label(
+            paginas_frame,
+            text=f"No se pudo mostrar el PDF dentro de Tkinter:\n{e}",
+            bg="#D8D2C8", fg="#B22222",
+            font=("Segoe UI", 11, "bold"), justify="center"
+        ).pack(padx=25, pady=35)
+
 
 def vista_diccionario(parent):
-    tk.Label(
-        parent, text="📖 Diccionario Bilingüe", bg=BLANCO, fg=GUINDA,
-        font=("Segoe UI", 20, "bold")
-    ).pack(anchor="w", padx=25, pady=(20, 2))
+    def mostrar_seleccion():
+        for widget in parent.winfo_children():
+            widget.destroy()
 
-    tk.Label(
-        parent, text="Selecciona el idioma que deseas consultar",
-        bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 11)
-    ).pack(anchor="w", padx=25, pady=(0, 18))
+        tk.Label(
+            parent, text="📖 Diccionario Bilingüe", bg=BLANCO, fg=GUINDA,
+            font=("Segoe UI", 20, "bold")
+        ).pack(anchor="w", padx=25, pady=(20, 2))
 
-    tarjeta = tk.Frame(
-        parent, bg=BLANCO, highlightbackground="#EADDC8",
-        highlightthickness=1, padx=25, pady=25
-    )
-    tarjeta.pack(fill="x", padx=25, pady=10)
+        tk.Label(
+            parent, text="Selecciona el idioma que deseas consultar",
+            bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 11)
+        ).pack(anchor="w", padx=25, pady=(0, 18))
 
-    tk.Label(
-        tarjeta, text="¿En qué idioma quieres ver el diccionario?",
-        bg=BLANCO, fg=GUINDA, font=("Segoe UI", 14, "bold")
-    ).pack(pady=(0, 20))
-
-    botones = tk.Frame(tarjeta, bg=BLANCO)
-    botones.pack(fill="x")
-
-    tk.Button(
-        botones, text="🇲🇽 ESPAÑOL", bg="#611232", fg="white",
-        activebackground="#7A1B42", activeforeground="white",
-        font=("Segoe UI", 13, "bold"), bd=0, cursor="hand2",
-        pady=16,
-        command=lambda: abrir_diccionario(
-            PDF_ESPANOL_DATOS, "Diccionario_Espanol.pdf", "español"
+        tarjeta = tk.Frame(
+            parent, bg=BLANCO, highlightbackground="#EADDC8",
+            highlightthickness=1, padx=25, pady=25
         )
-    ).pack(side="left", fill="x", expand=True, padx=(0, 8))
+        tarjeta.pack(fill="x", padx=25, pady=10)
 
-    tk.Button(
-        botones, text="🇬🇧 ENGLISH", bg=DORADO, fg=GUINDA,
-        activebackground="#D8B95F", activeforeground=GUINDA,
-        font=("Segoe UI", 13, "bold"), bd=0, cursor="hand2",
-        pady=16,
-        command=lambda: abrir_diccionario(
-            PDF_INGLES_DATOS, "Dictionary_English.pdf", "inglés"
-        )
-    ).pack(side="left", fill="x", expand=True, padx=(8, 0))
+        tk.Label(
+            tarjeta, text="¿En qué idioma quieres ver el diccionario?",
+            bg=BLANCO, fg=GUINDA, font=("Segoe UI", 14, "bold")
+        ).pack(pady=(0, 20))
 
-    tk.Label(
-        parent,
-        text="Los dos diccionarios están incluidos dentro del programa.",
-        bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 10),
-        wraplength=700, justify="left"
-    ).pack(anchor="w", padx=28, pady=10)
+        botones = tk.Frame(tarjeta, bg=BLANCO)
+        botones.pack(fill="x")
+
+        tk.Button(
+            botones, text="🇲🇽 ESPAÑOL", bg="#611232", fg="white",
+            activebackground="#7A1B42", activeforeground="white",
+            font=("Segoe UI", 13, "bold"), bd=0, cursor="hand2",
+            pady=16,
+            command=lambda: mostrar_pdf_en_tkinter(
+                parent, PDF_ESPANOL_DATOS, "Diccionario_Espanol.pdf",
+                "español", mostrar_seleccion
+            )
+        ).pack(side="left", fill="x", expand=True, padx=(0, 8))
+
+        tk.Button(
+            botones, text="🇬🇧 ENGLISH", bg=DORADO, fg=GUINDA,
+            activebackground="#D8B95F", activeforeground=GUINDA,
+            font=("Segoe UI", 13, "bold"), bd=0, cursor="hand2",
+            pady=16,
+            command=lambda: mostrar_pdf_en_tkinter(
+                parent, PDF_INGLES_DATOS, "Dictionary_English.pdf",
+                "inglés", mostrar_seleccion
+            )
+        ).pack(side="left", fill="x", expand=True, padx=(8, 0))
+
+        tk.Label(
+            parent,
+            text="Los dos diccionarios están incluidos dentro del programa. Puedes consultarlos aquí o descargarlos en formato PDF.",
+            bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 10),
+            wraplength=700, justify="left"
+        ).pack(anchor="w", padx=28, pady=10)
+
+    mostrar_seleccion()
 
 
 def obtener_alertas_activas():
@@ -50060,6 +50206,7 @@ ventana.state('zoomed')
 ventana.configure(bg=BEIGE)
 pantalla_login()
 ventana.mainloop()
+
 
 #BASE DE DATOS 
 
