@@ -49352,7 +49352,7 @@ def descargar_diccionario(datos, nombre_archivo, idioma):
     except Exception as e:
         messagebox.showerror("Error al descargar", f"No se pudo guardar el diccionario de {idioma}:\n{e}")
 
-#Marisol modificó la vista de diccionario
+
 def mostrar_pdf_en_tkinter(parent, datos, nombre_archivo, idioma, volver):
     """Muestra las páginas del PDF dentro del panel de Tkinter."""
     for widget in parent.winfo_children():
@@ -49606,6 +49606,7 @@ def vista_dashboard_kpis(parent):
 GUINDA="#4E0F27"; DORADO="#C9A86A"; BEIGE="#F5E6D3"; BLANCO="#FDF8F0"; BEIGE_CLARO="#F5F0E6"; BORDER="#D9C5A0"
 GRADOS=cargar_datos_db()
 GRADO_ACTUAL=None; ESTADOS={}; ESTADOS_INC={}
+#Marisol modificó el login y su tamaño"
 USUARIO_ACTUAL={"nombre":"","usuario":"","rol":"","grupo":""}
 
 class AutocompleteEntry(tk.Entry):
@@ -49677,8 +49678,9 @@ def pantalla_login():
     canvas.bind("<Configure>", lambda e: canvas.itemconfig(win_id, width=e.width)); canvas.configure(yscrollcommand=scrollbar.set)
     canvas.pack(side="left", fill="both", expand=True); scrollbar.pack(side="right", fill="y")
     # La tarjeta se mantiene centrada horizontalmente dentro del panel de acceso.
-    sombra=tk.Frame(scroll_frame, bg="#E5DCCB", padx=2, pady=2); sombra.pack(padx=20, pady=35, anchor="n")
-    card=tk.Frame(sombra, bg=BLANCO, highlightbackground=DORADO, highlightthickness=2, padx=42, pady=30, width=470, height=430); card.pack(fill="both", expand=True)
+    # Marisol modificó tamaño de login
+    sombra=tk.Frame(scroll_frame, bg="#E5DCCB", padx=2, pady=2); sombra.pack(padx=20, pady=(110, 35), anchor="n")
+    card=tk.Frame(sombra, bg=BLANCO, highlightbackground=DORADO, highlightthickness=2, padx=42, pady=30, width=490, height=450); card.pack(fill="both", expand=True)
     card.pack_propagate(False)
     tk.Label(card, text="👋 ¡Bienvenido!", bg=BLANCO, fg="#611232", font=("Segoe UI", 18, "bold")).pack()
     tk.Label(card, text="INICIAR SESIÓN", font=("Segoe UI", 11, "bold"), bg=BLANCO, fg="#8A7A70").pack(pady=(0,18))
@@ -50206,7 +50208,6 @@ ventana.state('zoomed')
 ventana.configure(bg=BEIGE)
 pantalla_login()
 ventana.mainloop()
-
 
 #BASE DE DATOS 
 
