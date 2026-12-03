@@ -49842,7 +49842,7 @@ def vista_directivo():
         btns_imprimir=tk.Frame(parent, bg=BLANCO); btns_imprimir.pack(fill="x", padx=25, pady=(0,10))
         tk.Button(btns_imprimir, text="🖨️ IMPRIMIR REPORTE SELECCIONADO", bg="#611232", fg="white", font=("Segoe UI", 12, "bold"), bd=0, pady=12, command=imprimir).pack(fill="x")
     def vista_control_docentes(parent):
-        GUINDA_D="#7A1020"; GUINDA_CLARO="#A83246"; CREMA="#FFF8E7"; DOCENTES=["Profa. Ana L.","Profe. Luis G.","Profa. Maria P.","Profe. Jose T.","Profe. Pedro M.","Profa. Sofia R."]
+        GUINDA_D="#7A1020"; GUINDA_CLARO="#A83246"; CREMA="#FFF8E7"; DOCENTES=[""]
         canvas=tk.Canvas(parent, bg=CREMA, highlightthickness=0); scrollbar=tk.Scrollbar(parent, orient="vertical", command=canvas.yview); scroll_frame=tk.Frame(canvas, bg=CREMA)
         scroll_frame.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all"))); window_id=canvas.create_window((0,0), window=scroll_frame, anchor="nw"); canvas.configure(yscrollcommand=scrollbar.set); canvas.bind("<Configure>", lambda e: canvas.itemconfig(window_id, width=e.width))
         canvas.pack(side="left", fill="both", expand=True); scrollbar.pack(side="right", fill="y")
