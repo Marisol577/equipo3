@@ -50238,6 +50238,13 @@ def vista_directivo():
             else: b.config(bg="#611232", fg=BLANCO)
     def mostrar_director(op, btn=None):
         if btn: marcar_director(btn)
+
+        #Marisol ajustó el cuadro de notificaciones para que no tape el botón Descargar PDF
+        if op == "Diccionario":
+            notificacion_alertas_btn.place_forget()
+        else:
+            notificacion_alertas_btn.place(relx=1.0, x=-25, y=10, anchor="ne")
+
         for w in contenido.winfo_children(): w.destroy()
         if op=="Resumen": vista_resumen(contenido)
         elif op=="Actividad": vista_actividad_docente(contenido)
@@ -50270,7 +50277,14 @@ def vista_directivo():
     btn_salir.place(relx=1.0, rely=1.0, x=-12, y=-12, anchor="se"); btn_salir.lift()
     try:
         alertas_top=obtener_alertas_activas(); rojas_top=sum(1 for a in alertas_top if a['nivel']=='Alto')
-        tk.Button(ventana, text=f"🔔 {len(alertas_top)}  •  🔴 {rojas_top}", bg="#B22222" if rojas_top>0 else "#2E7D32", fg="white", font=("Segoe UI", 10, "bold"), bd=0, padx=12, pady=5, cursor="hand2", command=lambda: mostrar_director("Alertas", botones_director[9])).place(relx=1.0, x=-25, y=10, anchor="ne")
+        notificacion_alertas_btn = tk.Button(
+            ventana, text=f"🔔 {len(alertas_top)}  •  🔴 {rojas_top}",
+            bg="#B22222" if rojas_top>0 else "#2E7D32", fg="white",
+            font=("Segoe UI", 10, "bold"), bd=0, padx=12, pady=5,
+            cursor="hand2",
+            command=lambda: mostrar_director("Alertas", botones_director[9])
+        )
+        notificacion_alertas_btn.place(relx=1.0, x=-25, y=10, anchor="ne")
     except: pass
     mostrar_director("Resumen", botones_director[0])
 
@@ -50279,6 +50293,7 @@ ventana.state('zoomed')
 ventana.configure(bg=BEIGE)
 pantalla_login()
 ventana.mainloop()
+
 
 #BASE DE DATOS 
 
