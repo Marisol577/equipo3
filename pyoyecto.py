@@ -49828,7 +49828,7 @@ def vista_directivo():
                 lbl_total.config(text=f"Mostrando {len(filtrados)} reportes")
             except Exception as e: lbl_total.config(text=f"Error: {e}")
         tk.Button(filtros, text="🔍 BUSCAR", bg=GUINDA, fg="white", font=("Segoe UI", 9, "bold"), bd=0, padx=14, pady=4, command=cargar).pack(side="left", padx=8)
-        tk.Button(filtros, text="🔄 ACTUALIZAR", bg=DORADO, fg=GUINDA, font=("Segoe UI", 9, "bold"), bd=0, padx=12, pady=4, command=cargar).pack(side="left", padx=4); cargar()
+        tk.Button(filtros, text="🔄 REFRESCAR TABLA", bg=DORADO, fg=GUINDA, font=("Segoe UI", 9, "bold"), bd=0, padx=12, pady=4, command=cargar).pack(side="left", padx=4); cargar()
         def imprimir():
             sel=tree.selection()
             if not sel: messagebox.showwarning("Falta","Primero selecciona un reporte"); return
@@ -49925,7 +49925,7 @@ def vista_directivo():
         boton_redondeado(card,"AGREGAR ALUMNO","#611232",guardar,ancho=200,alto=38,bg_padre=BLANCO)
         tk.Label(card, text="Tip: si no escribes número de lista, se le asigna el siguiente disponible.", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 9)).pack(anchor="w")
         btns=tk.Frame(parent, bg=BLANCO); btns.pack(fill="x", padx=25, pady=10)
-        boton_bonito(btns,"✏️ EDITAR",DORADO,GUINDA,editar); boton_bonito(btns,"🗑️ ELIMINAR","#B22222","white",eliminar); boton_bonito(btns,"🔄 ACTUALIZAR","#611232","white",cargar_alumnos)
+        boton_bonito(btns,"✏️ EDITAR",DORADO,GUINDA,editar); boton_bonito(btns,"🗑️ ELIMINAR","#B22222","white",eliminar); boton_bonito(btns,"🔄 REFRESCAR TABLA","#611232","white",cargar_alumnos)
         cargar_alumnos()
     # ============ NUEVO: AGREGAR DOCENTE COMPLETO ============
     def vista_agregar_docente(parent):
@@ -49984,7 +49984,7 @@ def vista_directivo():
         boton_redondeado(card,"AGREGAR DOCENTE","#611232",guardar,ancho=200,alto=38,bg_padre=BLANCO)
         tk.Label(card, text="Tip: el usuario es con el que el docente va a entrar, ej: ana.1a", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 9)).pack(anchor="w")
         btns=tk.Frame(parent, bg=BLANCO); btns.pack(fill="x", padx=25, pady=10)
-        boton_bonito(btns,"✏️ EDITAR",DORADO,GUINDA,editar); boton_bonito(btns,"🗑️ ELIMINAR","#B22222","white",eliminar); boton_bonito(btns,"🔄 ACTUALIZAR","#611232","white",cargar_docentes)
+        boton_bonito(btns,"✏️ EDITAR",DORADO,GUINDA,editar); boton_bonito(btns,"🗑️ ELIMINAR","#B22222","white",eliminar); boton_bonito(btns,"🔄 REFRESCAR TABLA","#611232","white",cargar_docentes)
         cargar_docentes()
     def vista_carga_masiva(parent):
         tk.Label(parent, text="📂 Carga Masiva de Excel", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 20, "bold")).pack(anchor="w", padx=25, pady=(20,2))
