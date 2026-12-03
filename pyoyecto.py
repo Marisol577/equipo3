@@ -49606,7 +49606,6 @@ def vista_dashboard_kpis(parent):
 GUINDA="#4E0F27"; DORADO="#C9A86A"; BEIGE="#F5E6D3"; BLANCO="#FDF8F0"; BEIGE_CLARO="#F5F0E6"; BORDER="#D9C5A0"
 GRADOS=cargar_datos_db()
 GRADO_ACTUAL=None; ESTADOS={}; ESTADOS_INC={}
-#Marisol modificó el login y su tamaño"
 USUARIO_ACTUAL={"nombre":"","usuario":"","rol":"","grupo":""}
 
 class AutocompleteEntry(tk.Entry):
@@ -50020,6 +50019,20 @@ def vista_directivo():
         lbl_status.pack(fill="x", padx=20, pady=10); lista.pack(fill="both", expand=True, padx=20, pady=5); actualizar()
         canvas.bind_all("<MouseWheel>", lambda e: canvas.yview_scroll(int(-1*(e.delta/120)), "units"))
     def vista_agregar_alumno(parent):
+
+        #Marisol agregó barra de desplazamiento
+        # Área desplazable para todo el formulario y la lista
+        canvas_scroll = tk.Canvas(parent, bg=BLANCO, highlightthickness=0)
+        barra_vertical = ttk.Scrollbar(parent, orient="vertical", command=canvas_scroll.yview)
+        contenido_scroll = tk.Frame(canvas_scroll, bg=BLANCO)
+        contenido_scroll.bind("<Configure>", lambda e: canvas_scroll.configure(scrollregion=canvas_scroll.bbox("all")))
+        ventana_scroll = canvas_scroll.create_window((0, 0), window=contenido_scroll, anchor="nw")
+        canvas_scroll.configure(yscrollcommand=barra_vertical.set)
+        canvas_scroll.bind("<Configure>", lambda e: canvas_scroll.itemconfigure(ventana_scroll, width=e.width))
+        canvas_scroll.pack(side="left", fill="both", expand=True)
+        barra_vertical.pack(side="right", fill="y")
+        canvas_scroll.bind_all("<MouseWheel>", lambda e: canvas_scroll.yview_scroll(int(-1 * (e.delta / 120)), "units"))
+        parent = contenido_scroll
         tk.Label(parent, text="➕ Agregar Alumno", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 20, "bold")).pack(anchor="w", padx=25, pady=(20,2))
         tk.Label(parent, text="El alumno que agregues aquí le aparecerá al docente en su lista de asistencia.", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 11)).pack(anchor="w", padx=25, pady=(0,15))
         card=tk.Frame(parent, bg=BLANCO, highlightbackground="#EADDC8", highlightthickness=1, padx=20, pady=20); card.pack(fill="x", padx=25, pady=10)
@@ -50030,7 +50043,11 @@ def vista_directivo():
         tk.Label(parent, text="Alumnos agregados:", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 13, "bold")).pack(anchor="w", padx=25, pady=(10,5))
         cols=("ID","N° Lista","Nombre","Grado"); tree=ttk.Treeview(parent, columns=cols, show="headings", height=10)
         tree.heading("ID", text="ID"); tree.heading("N° Lista", text="N° Lista"); tree.heading("Nombre", text="Nombre del alumno"); tree.heading("Grado", text="Grado")
-        tree.column("ID", width=60); tree.column("N° Lista", width=90); tree.column("Nombre", width=400); tree.column("Grado", width=180); tree.pack(fill="both", expand=True, padx=25, pady=5)
+        tree.column("ID", width=60); tree.column("N° Lista", width=90); tree.column("Nombre", width=400); tree.column("Grado", width=180)
+        tabla_frame = tk.Frame(parent, bg=BLANCO); tabla_frame.pack(fill="both", expand=True, padx=25, pady=5)
+        #Marisol agregó barra de desplazamiento
+        barra_tabla = ttk.Scrollbar(tabla_frame, orient="vertical", command=tree.yview); tree.configure(yscrollcommand=barra_tabla.set)
+        tree.pack(side="left", fill="both", expand=True); barra_tabla.pack(side="right", fill="y")
         def cargar_alumnos():
             for i in tree.get_children(): tree.delete(i)
             try:
@@ -50077,6 +50094,20 @@ def vista_directivo():
         cargar_alumnos()
     # ============ NUEVO: AGREGAR DOCENTE COMPLETO ============
     def vista_agregar_docente(parent):
+
+        #Marisol agregó barra de desplazamiento
+        # Área desplazable para todo el formulario y la lista
+        canvas_scroll = tk.Canvas(parent, bg=BLANCO, highlightthickness=0)
+        barra_vertical = ttk.Scrollbar(parent, orient="vertical", command=canvas_scroll.yview)
+        contenido_scroll = tk.Frame(canvas_scroll, bg=BLANCO)
+        contenido_scroll.bind("<Configure>", lambda e: canvas_scroll.configure(scrollregion=canvas_scroll.bbox("all")))
+        ventana_scroll = canvas_scroll.create_window((0, 0), window=contenido_scroll, anchor="nw")
+        canvas_scroll.configure(yscrollcommand=barra_vertical.set)
+        canvas_scroll.bind("<Configure>", lambda e: canvas_scroll.itemconfigure(ventana_scroll, width=e.width))
+        canvas_scroll.pack(side="left", fill="both", expand=True)
+        barra_vertical.pack(side="right", fill="y")
+        canvas_scroll.bind_all("<MouseWheel>", lambda e: canvas_scroll.yview_scroll(int(-1 * (e.delta / 120)), "units"))
+        parent = contenido_scroll
         if USUARIO_ACTUAL.get("rol") != "director":
             messagebox.showerror("Acceso denegado", "Solo el director puede crear cuentas de docentes.")
             return
@@ -50091,7 +50122,11 @@ def vista_directivo():
         tk.Label(parent, text="Docentes agregados:", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 13, "bold")).pack(anchor="w", padx=25, pady=(10,5))
         cols=("ID","Nombre","Usuario","Grupo"); tree=ttk.Treeview(parent, columns=cols, show="headings", height=10)
         tree.heading("ID", text="ID"); tree.heading("Nombre", text="Nombre del docente"); tree.heading("Usuario", text="Usuario"); tree.heading("Grupo", text="Grupo")
-        tree.column("ID", width=60); tree.column("Nombre", width=300); tree.column("Usuario", width=180); tree.column("Grupo", width=180); tree.pack(fill="both", expand=True, padx=25, pady=5)
+        tree.column("ID", width=60); tree.column("Nombre", width=300); tree.column("Usuario", width=180); tree.column("Grupo", width=180)
+        tabla_frame = tk.Frame(parent, bg=BLANCO); tabla_frame.pack(fill="both", expand=True, padx=25, pady=5)
+        #Marisol agregó barra de desplazamiento
+        barra_tabla = ttk.Scrollbar(tabla_frame, orient="vertical", command=tree.yview); tree.configure(yscrollcommand=barra_tabla.set)
+        tree.pack(side="left", fill="both", expand=True); barra_tabla.pack(side="right", fill="y")
         def cargar_docentes():
             for i in tree.get_children(): tree.delete(i)
             try:
