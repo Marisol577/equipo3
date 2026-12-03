@@ -50089,8 +50089,26 @@ def vista_directivo():
             except Exception as e: messagebox.showerror("Error",str(e))
         boton_redondeado(card,"AGREGAR ALUMNO","#611232",guardar,ancho=200,alto=38,bg_padre=BLANCO)
         tk.Label(card, text="Tip: si no escribes número de lista, se le asigna el siguiente disponible.", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 9)).pack(anchor="w")
-        btns=tk.Frame(parent, bg=BLANCO); btns.pack(fill="x", padx=25, pady=10)
-        boton_bonito(btns,"✏️ EDITAR",DORADO,GUINDA,editar); boton_bonito(btns,"🗑️ ELIMINAR","#B22222","white",eliminar); boton_bonito(btns,"🔄 REFRESCAR TABLA","#611232","white",cargar_alumnos)
+        #Marisol agregó barra de desplazamiento horizontal para los botones
+        #Marisol ajustó la visualización de EDITAR, ELIMINAR y REFRESCAR TABLA
+        zona_botones = tk.Frame(parent, bg=BLANCO)
+        zona_botones.pack(fill="x", padx=25, pady=10)
+        canvas_botones = tk.Canvas(zona_botones, bg=BLANCO, height=55, highlightthickness=0)
+        barra_horizontal_botones = ttk.Scrollbar(
+            zona_botones, orient="horizontal", command=canvas_botones.xview
+        )
+        canvas_botones.configure(xscrollcommand=barra_horizontal_botones.set)
+        fila_botones = tk.Frame(canvas_botones, bg=BLANCO)
+        ventana_botones = canvas_botones.create_window((0, 0), window=fila_botones, anchor="nw")
+        fila_botones.bind(
+            "<Configure>",
+            lambda e: canvas_botones.configure(scrollregion=canvas_botones.bbox("all"))
+        )
+        canvas_botones.pack(fill="x")
+        barra_horizontal_botones.pack(fill="x")
+        boton_bonito(fila_botones,"✏️ EDITAR",DORADO,GUINDA,editar)
+        boton_bonito(fila_botones,"🗑️ ELIMINAR","#B22222","white",eliminar)
+        boton_bonito(fila_botones,"🔄 REFRESCAR TABLA","#611232","white",cargar_alumnos)
         cargar_alumnos()
     # ============ NUEVO: AGREGAR DOCENTE COMPLETO ============
     def vista_agregar_docente(parent):
@@ -50166,8 +50184,26 @@ def vista_directivo():
             except Exception as e: messagebox.showerror("Error",str(e))
         boton_redondeado(card,"AGREGAR DOCENTE","#611232",guardar,ancho=200,alto=38,bg_padre=BLANCO)
         tk.Label(card, text="Tip: el usuario es con el que el docente va a entrar, ej: ana.1a", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 9)).pack(anchor="w")
-        btns=tk.Frame(parent, bg=BLANCO); btns.pack(fill="x", padx=25, pady=10)
-        boton_bonito(btns,"✏️ EDITAR",DORADO,GUINDA,editar); boton_bonito(btns,"🗑️ ELIMINAR","#B22222","white",eliminar); boton_bonito(btns,"🔄 REFRESCAR TABLA","#611232","white",cargar_docentes)
+        #Marisol agregó barra de desplazamiento horizontal para los botones
+        #Marisol ajustó la visualización de EDITAR, ELIMINAR y REFRESCAR TABLA
+        zona_botones = tk.Frame(parent, bg=BLANCO)
+        zona_botones.pack(fill="x", padx=25, pady=10)
+        canvas_botones = tk.Canvas(zona_botones, bg=BLANCO, height=55, highlightthickness=0)
+        barra_horizontal_botones = ttk.Scrollbar(
+            zona_botones, orient="horizontal", command=canvas_botones.xview
+        )
+        canvas_botones.configure(xscrollcommand=barra_horizontal_botones.set)
+        fila_botones = tk.Frame(canvas_botones, bg=BLANCO)
+        ventana_botones = canvas_botones.create_window((0, 0), window=fila_botones, anchor="nw")
+        fila_botones.bind(
+            "<Configure>",
+            lambda e: canvas_botones.configure(scrollregion=canvas_botones.bbox("all"))
+        )
+        canvas_botones.pack(fill="x")
+        barra_horizontal_botones.pack(fill="x")
+        boton_bonito(fila_botones,"✏️ EDITAR",DORADO,GUINDA,editar)
+        boton_bonito(fila_botones,"🗑️ ELIMINAR","#B22222","white",eliminar)
+        boton_bonito(fila_botones,"🔄 REFRESCAR TABLA","#611232","white",cargar_docentes)
         cargar_docentes()
     def vista_carga_masiva(parent):
         tk.Label(parent, text="📂 Carga Masiva de Excel", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 20, "bold")).pack(anchor="w", padx=25, pady=(20,2))
