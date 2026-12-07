@@ -50034,7 +50034,7 @@ def vista_directivo():
         canvas_scroll.bind_all("<MouseWheel>", lambda e: canvas_scroll.yview_scroll(int(-1 * (e.delta / 120)), "units"))
         parent = contenido_scroll
         tk.Label(parent, text="➕ Agregar Alumno", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 20, "bold")).pack(anchor="w", padx=25, pady=(20,2))
-        tk.Label(parent, text="El alumno que agregues aquí le aparecerá al docente en su lista de asistencia.", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 11)).pack(anchor="w", padx=25, pady=(0,15))
+        #Marisol elimino comentario de alumno y elimino abriri pagina al eeditar alumno
         card=tk.Frame(parent, bg=BLANCO, highlightbackground="#EADDC8", highlightthickness=1, padx=20, pady=20); card.pack(fill="x", padx=25, pady=10)
         tk.Label(card, text="Nombre completo del alumno:", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 11, "bold")).pack(anchor="w"); entry_nombre=tk.Entry(card, font=("Segoe UI", 12)); entry_nombre.pack(fill="x", ipady=8, pady=6)
         tk.Label(card, text="Grado:", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(8,0)); grado_var=tk.StringVar(value="1° Primaria")
@@ -50055,59 +50055,52 @@ def vista_directivo():
                 for r in cur.fetchall(): tree.insert("", "end", values=(r['id'], r['numero_lista'], r['nombre_completo'], r['grado']), tags=(r['id'],))
                 con.close()
             except Exception as e: print("Error cargar alumnos:",e)
+        modo_edicion = {"id": None}
         def guardar():
-            try: num=int(entry_num.get().strip()) if entry_num.get().strip() else 0
-            except: num=0
-            if agregar_un_alumno(entry_nombre.get(), grado_var.get(), num): entry_nombre.delete(0,"end"); entry_num.delete(0,"end"); cargar_alumnos()
+            nombre = entry_nombre.get().strip()
+            if not nombre:
+                messagebox.showwarning("Falta dato", "Escribe el nombre del alumno.")
+                return
+            if modo_edicion["id"] is None:
+                try: num=int(entry_num.get().strip()) if entry_num.get().strip() else 0
+                except: num=0
+                if agregar_un_alumno(nombre, grado_var.get(), num):
+                    entry_nombre.delete(0,"end"); entry_num.delete(0,"end"); cargar_alumnos()
+                return
+            try:
+                nuevo_num = int(entry_num.get().strip())
+                if nuevo_num <= 0:
+                    messagebox.showwarning("Número inválido", "El número de lista debe ser mayor que cero.")
+                    return
+                con=conectar(); cur=con.cursor()
+                cur.execute("SELECT id FROM grados WHERE nombre=%s", (grado_var.get(),))
+                grado=cur.fetchone()
+                if not grado:
+                    con.close(); messagebox.showerror("Error", "No se encontró el grado seleccionado."); return
+                gid=grado[0]
+                cur.execute("SELECT id FROM alumnos WHERE grado_id=%s AND numero_lista=%s AND id<>%s", (gid,nuevo_num,modo_edicion["id"]))
+                if cur.fetchone():
+                    con.close(); messagebox.showerror("Número ocupado", f"El número {nuevo_num} ya está ocupado en {grado_var.get()}."); return
+                cur.execute("UPDATE alumnos SET nombre_completo=%s, numero_lista=%s, grado_id=%s WHERE id=%s", (nombre,nuevo_num,gid,modo_edicion["id"]))
+                con.commit(); con.close()
+                modo_edicion["id"] = None
+                btn_guardar_alumno.config(text="AGREGAR ALUMNO", bg="#611232")
+                entry_nombre.delete(0,"end"); entry_num.delete(0,"end")
+                cargar_datos_db(); cargar_alumnos()
+                messagebox.showinfo("Listo", "Alumno actualizado y listado acomodado.")
+            except Exception as e:
+                messagebox.showerror("Error", str(e))
         def editar():
             sel=tree.selection()
             if not sel: messagebox.showwarning("Falta","Selecciona un alumno"); return
-            vals=tree.item(sel[0])["values"]; alumno_id,num_actual,nombre_actual,grado_actual=vals[0],vals[1],vals[2],vals[3]
-            ve=tk.Toplevel(ventana); ve.title("Editar Alumno"); ve.geometry("450x320"); ve.configure(bg=BLANCO)
-            tk.Label(ve, text="✏️ Editar Alumno", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 14, "bold")).pack(pady=15)
-            tk.Label(ve, text="Nombre:", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 11, "bold")).pack(anchor="w", padx=20); e_nom=tk.Entry(ve, font=("Segoe UI", 12)); e_nom.pack(fill="x", padx=20, pady=5); e_nom.insert(0,nombre_actual)
-            tk.Label(ve, text="Número de lista:", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 11, "bold")).pack(anchor="w", padx=20); e_num=tk.Entry(ve, font=("Segoe UI", 12)); e_num.pack(fill="x", padx=20, pady=5); e_num.insert(0,str(num_actual))
-            tk.Label(ve, text="Grado:", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 11, "bold")).pack(anchor="w", padx=20); g_var=tk.StringVar(value=grado_actual)
-            ttk.Combobox(ve, textvariable=g_var, values=list(GRADOS.keys()) if GRADOS else ["1° Primaria","2° Primaria","3° Primaria","4° Primaria","5° Primaria","6° Primaria"], state="readonly", font=("Segoe UI", 11)).pack(fill="x", padx=20, pady=5)
-            def guardar_edicion():
-                nuevo_nombre=e_nom.get().strip()
-                if not nuevo_nombre: messagebox.showwarning("Falta","Escribe el nombre"); return
-                try:
-                    nuevo_num = int(e_num.get().strip())
-                    if nuevo_num <= 0:
-                        messagebox.showwarning("Número inválido", "El número de lista debe ser mayor que cero.")
-                        return
-                except ValueError:
-                    messagebox.showwarning("Número inválido", "Escribe un número de lista válido.")
-                    return
-                try:
-                    con=conectar(); cur=con.cursor()
-                    cur.execute("SELECT id FROM grados WHERE nombre=%s",(g_var.get(),))
-                    r=cur.fetchone()
-                    if not r:
-                        messagebox.showerror("Error", "No se encontró el grado seleccionado.")
-                        con.close()
-                        return
-                    gid=r[0]
-                    cur.execute(
-                        "SELECT id FROM alumnos WHERE grado_id=%s AND numero_lista=%s AND id<>%s",
-                        (gid, nuevo_num, alumno_id)
-                    )
-                    if cur.fetchone():
-                        messagebox.showerror("Número ocupado", f"El número {nuevo_num} ya está ocupado en {g_var.get()}.")
-                        con.close()
-                        return
-                    cur.execute(
-                        "UPDATE alumnos SET nombre_completo=%s, numero_lista=%s, grado_id=%s WHERE id=%s",
-                        (nuevo_nombre, nuevo_num, gid, alumno_id)
-                    )
-                    con.commit(); con.close()
-                    cargar_datos_db(); cargar_alumnos()
-                    ve.destroy()
-                    messagebox.showinfo("Listo","Alumno actualizado y listado acomodado.")
-                except Exception as e:
-                    messagebox.showerror("Error",str(e))
-            tk.Button(ve, text="GUARDAR CAMBIOS", bg="#611232", fg="white", font=("Segoe UI", 11, "bold"), bd=0, pady=10, command=guardar_edicion).pack(fill="x", padx=20, pady=15)
+            vals=tree.item(sel[0])["values"]
+            # La edición se realiza en el formulario de esta misma pantalla, sin abrir otra ventana.
+            modo_edicion["id"] = vals[0]
+            entry_nombre.delete(0,"end"); entry_nombre.insert(0,vals[2])
+            entry_num.delete(0,"end"); entry_num.insert(0,str(vals[1]))
+            grado_var.set(vals[3])
+            btn_guardar_alumno.config(text="GUARDAR CAMBIOS", bg=DORADO)
+            entry_nombre.focus_set()
         def eliminar():
             sel=tree.selection()
             if not sel: messagebox.showwarning("Falta","Selecciona un alumno"); return
@@ -50116,7 +50109,8 @@ def vista_directivo():
             try:
                 con=conectar(); cur=con.cursor(); cur.execute("DELETE FROM asistencia WHERE alumno_id=%s",(vals[0],)); cur.execute("DELETE FROM alumnos WHERE id=%s",(vals[0],)); con.commit(); con.close(); cargar_datos_db(); cargar_alumnos(); messagebox.showinfo("Listo","Alumno eliminado")
             except Exception as e: messagebox.showerror("Error",str(e))
-        boton_redondeado(card,"AGREGAR ALUMNO","#611232",guardar,ancho=200,alto=38,bg_padre=BLANCO)
+        btn_guardar_alumno = tk.Button(card, text="AGREGAR ALUMNO", bg="#611232", fg="white", activebackground=GUINDA, activeforeground="white", font=("Segoe UI", 10, "bold"), bd=0, padx=25, pady=10, command=guardar, cursor="hand2")
+        btn_guardar_alumno.pack(pady=6)
         tk.Label(card, text="Tip: si no escribes número de lista, se le asigna el siguiente disponible.", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 9)).pack(anchor="w")
         #marisol modifico tamaño de botones y orden de listas.
         # Los botones quedan debajo de la tabla, en una sola fila y sin barra horizontal.
