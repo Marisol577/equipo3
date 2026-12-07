@@ -50041,17 +50041,17 @@ def vista_directivo():
         ttk.Combobox(card, textvariable=grado_var, values=list(GRADOS.keys()) if GRADOS else ["1° Primaria","2° Primaria","3° Primaria","4° Primaria","5° Primaria","6° Primaria"], font=("Segoe UI", 11), state="readonly").pack(fill="x", ipady=4, pady=6)
         tk.Label(card, text="Número de lista (déjalo vacío para asignar automático):", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(8,0)); entry_num=tk.Entry(card, font=("Segoe UI", 12)); entry_num.pack(fill="x", ipady=8, pady=6)
         tk.Label(parent, text="Alumnos agregados:", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 13, "bold")).pack(anchor="w", padx=25, pady=(10,5))
-        cols=("ID","N° Lista","Nombre","Grado"); tree=ttk.Treeview(parent, columns=cols, show="headings", height=10)
+        cols=("ID","N° Lista","Nombre","Grado"); tree=ttk.Treeview(parent, columns=cols, show="headings", height=8)
         tree.heading("ID", text="ID"); tree.heading("N° Lista", text="N° Lista"); tree.heading("Nombre", text="Nombre del alumno"); tree.heading("Grado", text="Grado")
         tree.column("ID", width=60); tree.column("N° Lista", width=90); tree.column("Nombre", width=400); tree.column("Grado", width=180)
         tabla_frame = tk.Frame(parent, bg=BLANCO); tabla_frame.pack(fill="both", expand=True, padx=25, pady=5)
         #Marisol agregó barra de desplazamiento
-        barra_tabla = ttk.Scrollbar(tabla_frame, orient="vertical", command=tree.yview); tree.configure(yscrollcommand=barra_tabla.set)
-        tree.pack(side="left", fill="both", expand=True); barra_tabla.pack(side="right", fill="y")
+        # La tabla no necesita una barra propia; el panel conserva su desplazamiento general.
+        tree.pack(fill="both", expand=True)
         def cargar_alumnos():
             for i in tree.get_children(): tree.delete(i)
             try:
-                con=conectar(); cur=con.cursor(dictionary=True); cur.execute("SELECT a.id, a.numero_lista, a.nombre_completo, g.nombre as grado FROM alumnos a JOIN grados g ON g.id=a.grado_id ORDER BY a.id DESC")
+                con=conectar(); cur=con.cursor(dictionary=True); cur.execute("SELECT a.id, a.numero_lista, a.nombre_completo, g.nombre as grado FROM alumnos a JOIN grados g ON g.id=a.grado_id ORDER BY g.nombre ASC, a.numero_lista ASC, a.nombre_completo ASC")
                 for r in cur.fetchall(): tree.insert("", "end", values=(r['id'], r['numero_lista'], r['nombre_completo'], r['grado']), tags=(r['id'],))
                 con.close()
             except Exception as e: print("Error cargar alumnos:",e)
@@ -50072,12 +50072,41 @@ def vista_directivo():
             def guardar_edicion():
                 nuevo_nombre=e_nom.get().strip()
                 if not nuevo_nombre: messagebox.showwarning("Falta","Escribe el nombre"); return
-                try: nuevo_num=int(e_num.get().strip())
-                except: nuevo_num=num_actual
                 try:
-                    con=conectar(); cur=con.cursor(); cur.execute("SELECT id FROM grados WHERE nombre=%s",(g_var.get(),)); r=cur.fetchone(); gid=r[0] if r else None
-                    cur.execute("UPDATE alumnos SET nombre_completo=%s, numero_lista=%s, grado_id=%s WHERE id=%s",(nuevo_nombre,nuevo_num,gid,alumno_id)); con.commit(); con.close(); cargar_datos_db(); cargar_alumnos(); ve.destroy(); messagebox.showinfo("Listo","Alumno actualizado")
-                except Exception as e: messagebox.showerror("Error",str(e))
+                    nuevo_num = int(e_num.get().strip())
+                    if nuevo_num <= 0:
+                        messagebox.showwarning("Número inválido", "El número de lista debe ser mayor que cero.")
+                        return
+                except ValueError:
+                    messagebox.showwarning("Número inválido", "Escribe un número de lista válido.")
+                    return
+                try:
+                    con=conectar(); cur=con.cursor()
+                    cur.execute("SELECT id FROM grados WHERE nombre=%s",(g_var.get(),))
+                    r=cur.fetchone()
+                    if not r:
+                        messagebox.showerror("Error", "No se encontró el grado seleccionado.")
+                        con.close()
+                        return
+                    gid=r[0]
+                    cur.execute(
+                        "SELECT id FROM alumnos WHERE grado_id=%s AND numero_lista=%s AND id<>%s",
+                        (gid, nuevo_num, alumno_id)
+                    )
+                    if cur.fetchone():
+                        messagebox.showerror("Número ocupado", f"El número {nuevo_num} ya está ocupado en {g_var.get()}.")
+                        con.close()
+                        return
+                    cur.execute(
+                        "UPDATE alumnos SET nombre_completo=%s, numero_lista=%s, grado_id=%s WHERE id=%s",
+                        (nuevo_nombre, nuevo_num, gid, alumno_id)
+                    )
+                    con.commit(); con.close()
+                    cargar_datos_db(); cargar_alumnos()
+                    ve.destroy()
+                    messagebox.showinfo("Listo","Alumno actualizado y listado acomodado.")
+                except Exception as e:
+                    messagebox.showerror("Error",str(e))
             tk.Button(ve, text="GUARDAR CAMBIOS", bg="#611232", fg="white", font=("Segoe UI", 11, "bold"), bd=0, pady=10, command=guardar_edicion).pack(fill="x", padx=20, pady=15)
         def eliminar():
             sel=tree.selection()
@@ -50089,26 +50118,15 @@ def vista_directivo():
             except Exception as e: messagebox.showerror("Error",str(e))
         boton_redondeado(card,"AGREGAR ALUMNO","#611232",guardar,ancho=200,alto=38,bg_padre=BLANCO)
         tk.Label(card, text="Tip: si no escribes número de lista, se le asigna el siguiente disponible.", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 9)).pack(anchor="w")
-        #Marisol agregó barra de desplazamiento horizontal para los botones
-        #Marisol ajustó la visualización de EDITAR, ELIMINAR y REFRESCAR TABLA
+        #marisol modifico tamaño de botones y orden de listas.
+        # Los botones quedan debajo de la tabla, en una sola fila y sin barra horizontal.
         zona_botones = tk.Frame(parent, bg=BLANCO)
-        zona_botones.pack(fill="x", padx=25, pady=10)
-        canvas_botones = tk.Canvas(zona_botones, bg=BLANCO, height=55, highlightthickness=0)
-        barra_horizontal_botones = ttk.Scrollbar(
-            zona_botones, orient="horizontal", command=canvas_botones.xview
-        )
-        canvas_botones.configure(xscrollcommand=barra_horizontal_botones.set)
-        fila_botones = tk.Frame(canvas_botones, bg=BLANCO)
-        ventana_botones = canvas_botones.create_window((0, 0), window=fila_botones, anchor="nw")
-        fila_botones.bind(
-            "<Configure>",
-            lambda e: canvas_botones.configure(scrollregion=canvas_botones.bbox("all"))
-        )
-        canvas_botones.pack(fill="x")
-        barra_horizontal_botones.pack(fill="x")
+        zona_botones.pack(fill="x", padx=25, pady=(8, 18))
+        fila_botones = tk.Frame(zona_botones, bg=BLANCO)
+        fila_botones.pack(fill="x", expand=True)
         boton_bonito(fila_botones,"✏️ EDITAR",DORADO,GUINDA,editar)
         boton_bonito(fila_botones,"🗑️ ELIMINAR","#B22222","white",eliminar)
-        boton_bonito(fila_botones,"🔄 REFRESCAR TABLA","#611232","white",cargar_alumnos)
+        boton_bonito(fila_botones,"🔄 RECARGAR TABLA","#611232","white",cargar_alumnos)
         cargar_alumnos()
     # ============ NUEVO: AGREGAR DOCENTE COMPLETO ============
     def vista_agregar_docente(parent):
@@ -50138,17 +50156,17 @@ def vista_directivo():
         tk.Label(card, text="Grupo asignado:", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(8,0)); grupo_var=tk.StringVar(value="1° Primaria")
         ttk.Combobox(card, textvariable=grupo_var, values=list(GRADOS.keys()) if GRADOS else ["1° Primaria","2° Primaria","3° Primaria","4° Primaria","5° Primaria","6° Primaria"], font=("Segoe UI", 11), state="readonly").pack(fill="x", ipady=4, pady=6)
         tk.Label(parent, text="Docentes agregados:", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 13, "bold")).pack(anchor="w", padx=25, pady=(10,5))
-        cols=("ID","Nombre","Usuario","Grupo"); tree=ttk.Treeview(parent, columns=cols, show="headings", height=10)
+        cols=("ID","Nombre","Usuario","Grupo"); tree=ttk.Treeview(parent, columns=cols, show="headings", height=8)
         tree.heading("ID", text="ID"); tree.heading("Nombre", text="Nombre del docente"); tree.heading("Usuario", text="Usuario"); tree.heading("Grupo", text="Grupo")
         tree.column("ID", width=60); tree.column("Nombre", width=300); tree.column("Usuario", width=180); tree.column("Grupo", width=180)
         tabla_frame = tk.Frame(parent, bg=BLANCO); tabla_frame.pack(fill="both", expand=True, padx=25, pady=5)
         #Marisol agregó barra de desplazamiento
-        barra_tabla = ttk.Scrollbar(tabla_frame, orient="vertical", command=tree.yview); tree.configure(yscrollcommand=barra_tabla.set)
-        tree.pack(side="left", fill="both", expand=True); barra_tabla.pack(side="right", fill="y")
+        # La tabla no necesita una barra propia; el panel conserva su desplazamiento general.
+        tree.pack(fill="both", expand=True)
         def cargar_docentes():
             for i in tree.get_children(): tree.delete(i)
             try:
-                con=conectar(); cur=con.cursor(dictionary=True); cur.execute("SELECT id, nombre, usuario, grupo_asignado FROM usuarios WHERE rol='docente' ORDER BY id DESC")
+                con=conectar(); cur=con.cursor(dictionary=True); cur.execute("SELECT id, nombre, usuario, grupo_asignado FROM usuarios WHERE rol='docente' ORDER BY nombre ASC, usuario ASC")
                 for r in cur.fetchall(): tree.insert("", "end", values=(r['id'], r['nombre'], r['usuario'], r['grupo_asignado'] or ""), tags=(r['id'],))
                 con.close()
             except Exception as e: print("Error cargar docentes:",e)
@@ -50184,26 +50202,15 @@ def vista_directivo():
             except Exception as e: messagebox.showerror("Error",str(e))
         boton_redondeado(card,"AGREGAR DOCENTE","#611232",guardar,ancho=200,alto=38,bg_padre=BLANCO)
         tk.Label(card, text="Tip: el usuario es con el que el docente va a entrar, ej: ana.1a", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 9)).pack(anchor="w")
-        #Marisol agregó barra de desplazamiento horizontal para los botones
-        #Marisol ajustó la visualización de EDITAR, ELIMINAR y REFRESCAR TABLA
+        #marisol modifico tamaño de botones y orden de listas.
+        # Los botones quedan debajo de la tabla, en una sola fila y sin barra horizontal.
         zona_botones = tk.Frame(parent, bg=BLANCO)
-        zona_botones.pack(fill="x", padx=25, pady=10)
-        canvas_botones = tk.Canvas(zona_botones, bg=BLANCO, height=55, highlightthickness=0)
-        barra_horizontal_botones = ttk.Scrollbar(
-            zona_botones, orient="horizontal", command=canvas_botones.xview
-        )
-        canvas_botones.configure(xscrollcommand=barra_horizontal_botones.set)
-        fila_botones = tk.Frame(canvas_botones, bg=BLANCO)
-        ventana_botones = canvas_botones.create_window((0, 0), window=fila_botones, anchor="nw")
-        fila_botones.bind(
-            "<Configure>",
-            lambda e: canvas_botones.configure(scrollregion=canvas_botones.bbox("all"))
-        )
-        canvas_botones.pack(fill="x")
-        barra_horizontal_botones.pack(fill="x")
+        zona_botones.pack(fill="x", padx=25, pady=(8, 18))
+        fila_botones = tk.Frame(zona_botones, bg=BLANCO)
+        fila_botones.pack(fill="x", expand=True)
         boton_bonito(fila_botones,"✏️ EDITAR",DORADO,GUINDA,editar)
         boton_bonito(fila_botones,"🗑️ ELIMINAR","#B22222","white",eliminar)
-        boton_bonito(fila_botones,"🔄 REFRESCAR TABLA","#611232","white",cargar_docentes)
+        boton_bonito(fila_botones,"🔄 RECARGAR TABLA","#611232","white",cargar_docentes)
         cargar_docentes()
     def vista_carga_masiva(parent):
         tk.Label(parent, text="📂 Carga Masiva de Excel", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 20, "bold")).pack(anchor="w", padx=25, pady=(20,2))
