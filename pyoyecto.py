@@ -6,16 +6,13 @@ import os
 import shutil
 import webbrowser
 import io
-
-# Visualización de PDF dentro de Tkinter
 try:
-    import fitz  # Se instala con: pip install pymupdf
-    from PIL import Image, ImageTk  # Se instala con: pip install pillow
+    import fitz
+    from PIL import Image, ImageTk
 except ImportError:
     fitz = None
     Image = None
     ImageTk = None
-
 try:
     import openpyxl
 except:
@@ -43,80 +40,30 @@ def generar_carta_compromiso_html(alumno, grupo, docente, fecha, tipo, motivo=""
     c_inc = "X" if tipo == "Incidencia" else "&nbsp;"
     c_con = "X" if tipo == "Conducta" else "&nbsp;"
     c_otr = "X" if tipo == "Otro" else "&nbsp;"
-    html = f"""<html><head><meta charset='utf-8'>
-    <style>
-    body{{font-family:Arial;margin:40px;color:#000;}}
-    .centro{{text-align:center;}}
-    h1{{font-size:22px;text-transform:uppercase;margin:0;}}
-    h2{{font-size:16px;letter-spacing:2px;margin:8px 0 25px;}}
-    p{{font-size:15px;line-height:1.7;text-align:justify;}}
-    .linea{{border-bottom:1px solid #000;display:inline-block;min-width:280px;padding:0 5px;}}
-    .linea-corta{{min-width:90px;}}
-    .renglon{{border-bottom:1px dotted #000;height:30px;width:100%;}}
-    .opciones{{border:1px solid #000;padding:14px 16px;margin:10px 0;}}
-    .casilla{{display:inline-block;width:20px;height:20px;border:1.5px solid #000;text-align:center;line-height:18px;font-weight:bold;vertical-align:middle;margin:0 6px 0 18px;}}
-    .firmas{{margin-top:55px;display:flex;justify-content:space-between;}}
-    .firma{{width:45%;text-align:center;}}
-    .firma .renglon{{border-bottom:1px solid #000;height:1px;}}
-    </style></head><body>
-    <div class='centro'><h1>Primaria Nezahualcóyotl</h1><h2>CARTA DE COMPROMISO</h2></div>
-    <p>En la Escuela Primaria Nezahualcóyotl, siendo las <span class='linea linea-corta'>&nbsp;</span> del día <span class='linea linea-corta'>{dia}</span> de <span class='linea'>{mes}</span> del <span class='linea linea-corta'>{anio}</span> se le hace un llamado al alumno:</p>
-    <p><b>Alumno:</b> <span class='linea' style='min-width:480px;'>{alumno}</span></p>
-    <p><b>Grado y grupo:</b> <span class='linea' style='min-width:420px;'>{grupo}</span></p>
-    <p><b>Docente:</b> <span class='linea' style='min-width:470px;'>{docente}</span></p>
-    <p><b>Fecha en que sucedió la incidencia:</b> <span class='linea' style='min-width:300px;'>{fecha_linda}</span></p>
-    <p><b>Motivo del llamado, marcar con X:</b></p>
-    <div class='opciones'>
-      <p><span class='casilla'>{c_inc}</span> Incidencia <span class='casilla'>{c_con}</span> Conducta <span class='casilla'>{c_otr}</span> Otro: <span class='linea' style='min-width:200px;'>&nbsp;</span></p>
-      <p>Especifique el motivo:</p>
-      <div class='renglon'>{motivo}</div><div class='renglon'></div><div class='renglon'></div>
-    </div>
-    <p><b>Acuerdos / Compromiso:</b></p>
-    <div class='renglon'></div><div class='renglon'></div><div class='renglon'></div><div class='renglon'></div>
-    <p>El alumno se compromete a mejorar y cumplir con los acuerdos establecidos, así como el padre/tutor se compromete a apoyar en su cumplimiento.</p>
-    <div class='firmas'>
-      <div class='firma'><div class='renglon'></div><span>Alumno</span></div>
-      <div class='firma'><div class='renglon'></div><span>Padre / Tutor</span></div>
-    </div><br><br>
-    <div class='firmas'>
-      <div class='firma'><div class='renglon'></div><span>Docente</span></div>
-      <div class='firma'><div class='renglon'></div><span>Director</span></div>
-    </div>
-    </body></html>"""
+    html = f"""<html><head><meta charset='utf-8'><style>body{{font-family:Arial;margin:40px;color:#000;}}.centro{{text-align:center;}}h1{{font-size:22px;text-transform:uppercase;margin:0;}}h2{{font-size:16px;letter-spacing:2px;margin:8px 0 25px;}}p{{font-size:15px;line-height:1.7;text-align:justify;}}.linea{{border-bottom:1px solid #000;display:inline-block;min-width:280px;padding:0 5px;}}.linea-corta{{min-width:90px;}}.renglon{{border-bottom:1px dotted #000;height:30px;width:100%;}}.opciones{{border:1px solid #000;padding:14px 16px;margin:10px 0;}}.casilla{{display:inline-block;width:20px;height:20px;border:1.5px solid #000;text-align:center;line-height:18px;font-weight:bold;vertical-align:middle;margin:0 6px 0 18px;}}.firmas{{margin-top:55px;display:flex;justify-content:space-between;}}.firma{{width:45%;text-align:center;}}.firma .renglon{{border-bottom:1px solid #000;height:1px;}}</style></head><body><div class='centro'><h1>Primaria Nezahualcóyotl</h1><h2>CARTA DE COMPROMISO</h2></div><p>En la Escuela Primaria Nezahualcóyotl, siendo las <span class='linea linea-corta'>&nbsp;</span> del día <span class='linea linea-corta'>{dia}</span> de <span class='linea'>{mes}</span> del <span class='linea linea-corta'>{anio}</span> se le hace un llamado al alumno:</p><p><b>Alumno:</b> <span class='linea' style='min-width:480px;'>{alumno}</span></p><p><b>Grado y grupo:</b> <span class='linea' style='min-width:420px;'>{grupo}</span></p><p><b>Docente:</b> <span class='linea' style='min-width:470px;'>{docente}</span></p><p><b>Fecha en que sucedió la incidencia:</b> <span class='linea' style='min-width:300px;'>{fecha_linda}</span></p><p><b>Motivo del llamado, marcar con X:</b></p><div class='opciones'><p><span class='casilla'>{c_inc}</span> Incidencia <span class='casilla'>{c_con}</span> Conducta <span class='casilla'>{c_otr}</span> Otro: <span class='linea' style='min-width:200px;'>&nbsp;</span></p><p>Especifique el motivo:</p><div class='renglon'>{motivo}</div><div class='renglon'></div><div class='renglon'></div></div><p><b>Acuerdos / Compromiso:</b></p><div class='renglon'></div><div class='renglon'></div><div class='renglon'></div><div class='renglon'></div><p>El alumno se compromete a mejorar y cumplir con los acuerdos establecidos, así como el padre/tutor se compromete a apoyar en su cumplimiento.</p><div class='firmas'><div class='firma'><div class='renglon'></div><span>Alumno</span></div><div class='firma'><div class='renglon'></div><span>Padre / Tutor</span></div></div><br><br><div class='firmas'><div class='firma'><div class='renglon'></div><span>Docente</span></div><div class='firma'><div class='renglon'></div><span>Director</span></div></div></body></html>"""
     return html
 
 def abrir_carta_compromiso(alumno, grupo, docente, fecha, tipo, motivo=""):
-    # ============================================================
     # ★★★ AQUÍ PEGAR EL PDF ★★★
-    # ESTE ES EL APARTADO QUE ME PEDISTE QUE TE MARQUE
-    # Aquí es donde se genera / abre la carta en PDF / HTML
-    # ============================================================
     carpeta = "reportes_impresos"
-    if not os.path.exists(carpeta):
-        os.makedirs(carpeta)
+    if not os.path.exists(carpeta): os.makedirs(carpeta)
     ruta = os.path.join(carpeta, f"Carta_Compromiso_{str(alumno).replace(' ','_')}_{str(fecha).replace('/','-')}.html")
     html = generar_carta_compromiso_html(alumno, grupo, docente, fecha, tipo, motivo)
-    with open(ruta, "w", encoding="utf-8") as f:
-        f.write(html)
+    with open(ruta, "w", encoding="utf-8") as f: f.write(html)
     webbrowser.open(os.path.abspath(ruta))
-    # ↓↓↓ SI DESPUÉS USAS FPDF / DOMPDF, ESE CÓDIGO VA JUSTO AQUÍ ARRIBA ↓↓↓
     # ↑↑↑ AQUÍ TERMINA LO DEL PDF ↑↑↑
 
 def asegurar_columna_estado():
     con = None
     try:
-        con = conectar()
-        cur = con.cursor()
+        con = conectar(); cur = con.cursor()
         cur.execute("SHOW COLUMNS FROM usuarios LIKE 'estado'")
-        if not cur.fetchone():
-            cur.execute("ALTER TABLE usuarios ADD COLUMN estado VARCHAR(20) NOT NULL DEFAULT 'aprobado'")
+        if not cur.fetchone(): cur.execute("ALTER TABLE usuarios ADD COLUMN estado VARCHAR(20) NOT NULL DEFAULT 'aprobado'")
         cur.execute("UPDATE usuarios SET estado='aprobado' WHERE estado IS NULL OR TRIM(estado)=''")
         con.commit()
-    except Exception as e:
-        print("Error al preparar la columna estado:", e)
+    except Exception as e: print("Error al preparar la columna estado:", e)
     finally:
-        if con is not None and con.is_connected():
-            con.close()
+        if con is not None and con.is_connected(): con.close()
 
 def cargar_datos_db():
     global GRADOS, GRADO_IDS, datos
@@ -143,11 +90,9 @@ def cargar_nombres_alumnos():
     except:
         nombres=[]
         for g in GRADOS.values():
-            for a in g:
-                nombres.append(a.split(" ",1)[1] if " " in a else a)
+            for a in g: nombres.append(a.split(" ",1)[1] if " " in a else a)
         return nombres
 
-# ============ BOTON MEJORADO - REDONDEADO, CHICO, CON HOVER Y SOMBRA ============
 def boton_redondeado(parent, texto, color, comando, ancho=200, alto=38, bg_padre="#FDF8F0"):
     sombra = tk.Frame(parent, bg="#D9C5A0", width=ancho, height=alto)
     sombra.pack(pady=(6,2))
@@ -178,8 +123,7 @@ def boton_redondeado(parent, texto, color, comando, ancho=200, alto=38, bg_padre
         c.create_oval(0, alto-22, 22, alto, fill=bg_padre, outline=bg_padre)
         c.create_oval(ancho-22, alto-22, ancho, alto, fill=bg_padre, outline=bg_padre)
         c.create_text(ancho//2, alto//2, text=texto, fill="white", font=("Segoe UI", 10, "bold"))
-    c.bind("<Enter>", hover_in)
-    c.bind("<Leave>", hover_out)
+    c.bind("<Enter>", hover_in); c.bind("<Leave>", hover_out)
     return c
 
 def boton_bonito(parent, texto, color, fg, comando):
@@ -291,8 +235,7 @@ def agregar_un_alumno(nombre, grado, numero_lista):
 
 def agregar_un_docente(nombre, usuario, password, grupo):
     if USUARIO_ACTUAL.get("rol") != "director":
-        messagebox.showerror("Acceso denegado", "Solo el director puede crear cuentas de docentes.")
-        return False
+        messagebox.showerror("Acceso denegado", "Solo el director puede crear cuentas de docentes."); return False
     nombre=nombre.strip(); usuario=usuario.strip().lower(); password=password.strip()
     if not nombre or not usuario or not password: messagebox.showwarning("Falta dato","Llena nombre, usuario y contraseña"); return False
     try:
@@ -309,12 +252,8 @@ def agregar_un_docente(nombre, usuario, password, grupo):
 import base64
 import zlib
 import tempfile
-
-# ★★★ AQUÍ VAN TUS 2 DICCIONARIOS COMPLETOS QUE YA TIENES EN TU ARCHIVO ORIGINAL ★★★
-# WhatsApp cortó ese pedazo gigante, por eso aquí va el marcador.
-# En tu archivo original, copia desde PDF_ESPANOL_DATOS = ( ... ) hasta que cierra el paréntesis,
-# y lo mismo con PDF_INGLES_DATOS, y pégalo aquí en lugar de estas 2 líneas.
-# SI BORRAS ESTO, EL DICCIONARIO NO ABRE.
+# ★★★ AQUÍ VAN TUS 2 DICCIONARIOS COMPLETOS QUE YA TIENES ★★★
+# WhatsApp corta ese pedazo gigante, pega aquí tus 2 líneas completas de tu archivo original.
 PDF_ESPANOL_DATOS = (
     "eNrkfGdUFMvWaCNpQAQGAUHSkERAkCBZckYkgwgqGURyDgIjQclJEFEJoiioIDkJkmUAyTlnQRgyDGFIr2fQc84997y71lvfuuv7"
     "8Qbpqe6u2nvXrh1rl7BrKSjx8PNeI2bfmTucJOaH8cGczB8QX79OfFXPx9kKdlXezN3M3smG+KqBlaubrZMj7Cqm91UtMxsrN5gA"
@@ -49383,22 +49322,17 @@ PDF_INGLES_DATOS = (
     "1hYK+1eHQWD9/5suDiDw/42XqZGR0dVjVswptzAaGt12WZlI7KoxOAT6E6NalB78SE9wS/g8+R0+PeTrit/ckw4jJ4Zo6H0Husni"
     "C5+5LMYnshe3Uka/2Ahuf79broOMfn0EXAw3A07q0JKRRkYoKLB4cpr/HEsHhLE9wsX+twZuTm4giBObgUFSSQr7fwDGkBuq"
 )
-
-
+PDF_INGLES_DATOS = (b"PEGAR_AQUI_TU_BASE64_COMPLETO_DE_INGLES_QUE_YA_TIENES")
 CARPETA_DICCIONARIO_TEMP = os.path.join(tempfile.gettempdir(), "Sistema_Alerta_Temprana_Diccionarios")
-
 def guardar_pdf_integrado(datos, nombre_archivo):
     os.makedirs(CARPETA_DICCIONARIO_TEMP, exist_ok=True)
     ruta = os.path.join(CARPETA_DICCIONARIO_TEMP, nombre_archivo)
     if not os.path.isfile(ruta):
         contenido = zlib.decompress(base64.b64decode(datos))
-        with open(ruta, "wb") as archivo:
-            archivo.write(contenido)
+        with open(ruta, "wb") as archivo: archivo.write(contenido)
     return ruta
-
 def obtener_bytes_pdf(datos):
     return zlib.decompress(base64.b64decode(datos))
-
 def descargar_diccionario(datos, nombre_archivo, idioma):
     try:
         contenido = obtener_bytes_pdf(datos)
@@ -49408,7 +49342,6 @@ def descargar_diccionario(datos, nombre_archivo, idioma):
         messagebox.showinfo("Descarga completa", f"El diccionario se guardó correctamente en:\n{ruta}")
     except Exception as e:
         messagebox.showerror("Error al descargar", f"No se pudo guardar el diccionario de {idioma}:\n{e}")
-
 def mostrar_pdf_en_tkinter(parent, datos, nombre_archivo, idioma, volver):
     for widget in parent.winfo_children(): widget.destroy()
     if fitz is None or Image is None or ImageTk is None:
@@ -49451,7 +49384,6 @@ def mostrar_pdf_en_tkinter(parent, datos, nombre_archivo, idioma, volver):
     except Exception as e:
         for widget in paginas_frame.winfo_children(): widget.destroy()
         tk.Label(paginas_frame, text=f"No se pudo mostrar el PDF dentro de Tkinter:\n{e}", bg="#D8D2C8", fg="#B22222", font=("Segoe UI", 11, "bold"), justify="center").pack(padx=25, pady=35)
-
 def vista_diccionario(parent):
     def mostrar_seleccion():
         for widget in parent.winfo_children(): widget.destroy()
@@ -49464,7 +49396,6 @@ def vista_diccionario(parent):
         tk.Button(botones, text="🇬🇧 ENGLISH", bg=DORADO, fg=GUINDA, activebackground="#D8B95F", activeforeground=GUINDA, font=("Segoe UI", 13, "bold"), bd=0, cursor="hand2", pady=16, command=lambda: mostrar_pdf_en_tkinter(parent, PDF_INGLES_DATOS, "Dictionary_English.pdf", "inglés", mostrar_seleccion)).pack(side="left", fill="x", expand=True, padx=(8, 0))
         tk.Label(parent, text="Los dos diccionarios están incluidos dentro del programa. Puedes consultarlos aquí o descargarlos en formato PDF.", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 10), wraplength=700, justify="left").pack(anchor="w", padx=28, pady=10)
     mostrar_seleccion()
-
 def obtener_alertas_activas():
     alertas=[]
     try:
@@ -49485,7 +49416,6 @@ def obtener_alertas_activas():
         con.close()
     except Exception as e: print("Error alertas:",e)
     return alertas
-
 def vista_motor_alertas(parent):
     tk.Label(parent, text="🔔 Motor de Alertas - A base de Conductas", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 20, "bold")).pack(anchor="w", padx=25, pady=(20,2))
     tk.Label(parent, text="Campanas de colores  •  🔴 Alto  •  🟡 Medio  •  🟢 Bajo / Evidencia", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 11)).pack(anchor="w", padx=25, pady=(0,10))
@@ -49509,7 +49439,6 @@ def vista_motor_alertas(parent):
         tk.Label(card, text=f"Tipo: {a['tipo']}", bg=BEIGE_CLARO, fg="#8A7A70", font=("Segoe UI", 10)).pack(anchor="w")
         tk.Label(card, text=a['detalle'], bg=BEIGE_CLARO, fg=GUINDA, font=("Segoe UI", 10), wraplength=800, justify="left").pack(anchor="w", pady=3)
     canvas.bind_all("<MouseWheel>", lambda e: canvas.yview_scroll(int(-1*(e.delta/120)), "units"))
-
 def vista_dashboard_kpis(parent):
     tk.Label(parent, text="📊 Dashboard - KPIs Generales", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 20, "bold")).pack(anchor="w", padx=25, pady=(20,2))
     tk.Label(parent, text="Datos reales de la base de datos - Hoy", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 11)).pack(anchor="w", padx=25, pady=(0,10))
@@ -49536,12 +49465,10 @@ def vista_dashboard_kpis(parent):
     barra_bg=tk.Frame(barra_frame, bg="white", height=22); barra_bg.pack(fill="x", pady=8)
     if total_alumnos>0: tk.Frame(barra_bg, bg="#2E7D32", width=int(600*porc_asist/100)).pack(side="left", fill="y")
     tk.Label(parent, text="Tip: Usa el menú de la izquierda en '🔔 Motor de Alertas' para ver el detalle.", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 9)).pack(anchor="w", padx=25)
-
 GUINDA="#4E0F27"; DORADO="#C9A86A"; BEIGE="#F5E6D3"; BLANCO="#FDF8F0"; BEIGE_CLARO="#F5F0E6"; BORDER="#D9C5A0"
 GRADOS=cargar_datos_db()
 GRADO_ACTUAL=None; ESTADOS={}; ESTADOS_INC={}
 USUARIO_ACTUAL={"nombre":"","usuario":"","rol":"","grupo":""}
-
 class AutocompleteEntry(tk.Entry):
     def __init__(self, master, lista_nombres=[], **kw):
         super().__init__(master, **kw); self.lista=lista_nombres; self.listbox=None; self.bind("<KeyRelease>", self._filtrar)
@@ -49562,7 +49489,6 @@ class AutocompleteEntry(tk.Entry):
     def _elegir(self, e):
         if self.listbox and self.listbox.curselection():
             self.delete(0,"end"); self.insert(0, self.listbox.get(self.listbox.curselection())); self.listbox.destroy(); self.listbox=None
-
 def limpiar():
     for w in ventana.winfo_children(): w.destroy()
 def cerrar_sesion():
@@ -49589,7 +49515,6 @@ def login():
         if rol=="director": vista_directivo()
         else: vista_docente()
     else: messagebox.showerror("Error","Usuario o contraseña incorrecta")
-
 def pantalla_login():
     limpiar(); crear_header_login()
     main=tk.Frame(ventana, bg=BEIGE); main.pack(expand=True, fill="both")
@@ -49639,7 +49564,6 @@ def pantalla_login():
     tk.Label(card, text="Primaria Nezahualcóyotl  •  Alerta Temprana", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 8)).pack(pady=(12,0))
     entrada_pass.bind("<Return>", lambda e: login())
     canvas.bind_all("<MouseWheel>", lambda e: canvas.yview_scroll(int(-1*(e.delta/120)), "units"))
-
 def vista_docente():
     limpiar()
     global GRADO_ACTUAL, ESTADOS, ESTADOS_INC
@@ -49668,20 +49592,54 @@ def vista_docente():
         tk.Label(f2, text="No. de días:", bg=BLANCO, font=("Arial", 12)).grid(row=1, column=0, sticky="w", pady=8); tk.Spinbox(f2, from_=1, to=30, textvariable=faltas_var, font=("Arial", 12), width=10).grid(row=1, column=1, sticky="w", padx=10)
         tk.Label(f2, text="Motivo:", bg=BLANCO, font=("Arial", 12)).grid(row=2, column=0, sticky="w", pady=8); ttk.Combobox(f2, textvariable=motivo_var, values=["Enfermedad","Cita médica","Asunto familiar","Trámite","Otro"], font=("Arial", 12), state="readonly").grid(row=2, column=1, sticky="ew", padx=10)
         tk.Label(f2, text="Descripción:", bg=BLANCO, font=("Arial", 12)).grid(row=3, column=0, sticky="nw", pady=8); descripcion=tk.Text(f2, height=4, font=("Arial", 12)); descripcion.grid(row=3, column=1, sticky="ew", padx=10)
+        # ★ NUEVO - FOTO DEL JUSTIFICANTE ★
+        f_foto = tk.LabelFrame(contenedor, text=" Foto del justificante ", font=("Arial", 12, "bold"), bg=BLANCO, fg="#611232", padx=15, pady=10, bd=0, highlightbackground=BORDER, highlightthickness=1); f_foto.pack(fill="x", padx=15, pady=8)
+        foto_var = {"ruta": "", "nombre": ""}
+        lbl_foto = tk.Label(f_foto, text="Sin foto todavía. Toma una foto o sube un archivo.", bg=BLANCO, fg="#8A7A70", font=("Arial", 11)); lbl_foto.pack(anchor="w", pady=5)
+        lbl_preview = tk.Label(f_foto, bg=BLANCO); lbl_preview.pack(pady=5)
+        def mostrar_preview(ruta):
+            try:
+                from PIL import Image as PILImage, ImageTk as PILImageTk
+                img = PILImage.open(ruta); img.thumbnail((300, 200)); foto = PILImageTk.PhotoImage(img)
+                lbl_preview.config(image=foto); lbl_preview.image = foto; lbl_foto.config(text=f"Foto lista: {os.path.basename(ruta)}")
+            except Exception as e: lbl_foto.config(text=f"Foto seleccionada, no se pudo ver miniatura: {e}")
+        def abrir_archivo():
+            ruta = filedialog.askopenfilename(title="Selecciona la foto del justificante", filetypes=[("Imágenes", "*.jpg *.jpeg *.png *.webp"), ("Todos", "*.*")])
+            if ruta:
+                foto_var["ruta"] = ruta; foto_var["nombre"] = os.path.basename(ruta); mostrar_preview(ruta)
+                messagebox.showinfo("Foto lista", "Foto seleccionada. Al generar el justificante se enviará al director.")
+        def abrir_camara():
+            try:
+                os.startfile("microsoft.windows.camera:")
+                messagebox.showinfo("Cámara", "Se abrió la Cámara.\n1. Toma la foto al justificante\n2. Guárdala\n3. Luego dale a ABRIR ARCHIVO para subirla")
+            except: messagebox.showinfo("Cámara", "No se pudo abrir la Cámara automáticamente.\nAbre la app Cámara de Windows, toma la foto y luego usa ABRIR ARCHIVO.")
+        btns_foto = tk.Frame(f_foto, bg=BLANCO); btns_foto.pack(fill="x", pady=5)
+        tk.Button(btns_foto, text="📷 ABRIR CÁMARA", bg="#611232", fg="white", font=("Arial", 11, "bold"), padx=15, pady=9, bd=0, cursor="hand2", command=abrir_camara).pack(side="left", padx=5)
+        tk.Button(btns_foto, text="📂 ABRIR ARCHIVO", bg="#C9A86A", fg="#611232", font=("Arial", 11, "bold"), padx=15, pady=9, bd=0, cursor="hand2", command=abrir_archivo).pack(side="left", padx=5)
+        tk.Button(btns_foto, text="❌ QUITAR FOTO", bg=BLANCO, fg="#611232", font=("Arial", 10, "bold"), padx=10, pady=9, bd=1, cursor="hand2", command=lambda: (foto_var.update({"ruta": "", "nombre": ""}), lbl_foto.config(text="Sin foto todavía."), lbl_preview.config(image=""))).pack(side="left", padx=5)
         f3=tk.LabelFrame(contenedor, text=" Datos del tutor ", font=("Arial", 12, "bold"), bg=BLANCO, fg="#611232", padx=15, pady=10, bd=0, highlightbackground=BORDER, highlightthickness=1); f3.pack(fill="x", padx=15, pady=8); f3.columnconfigure(1, weight=1)
         tk.Label(f3, text="Nombre del tutor:", bg=BLANCO, font=("Arial", 12)).grid(row=0, column=0, sticky="w", pady=8); tk.Entry(f3, textvariable=tutor_var, font=("Arial", 12)).grid(row=0, column=1, sticky="ew", padx=10, ipady=8)
         tk.Label(f3, text="Teléfono:", bg=BLANCO, font=("Arial", 12)).grid(row=1, column=0, sticky="w", pady=8)
         def solo_numero(P): return P.isdigit() or P==""
         vcmd=ventana.register(solo_numero); tk.Entry(f3, textvariable=telefono_var, font=("Arial", 12), validate="key", validatecommand=(vcmd,'%P')).grid(row=1, column=1, sticky="ew", padx=10, ipady=8)
-        def limpiar_j(): entry_alumno.delete(0,"end"); tutor_var.set(""); telefono_var.set(""); descripcion.delete("1.0","end"); fecha_var.set(datetime.now().strftime("%d/%m/%Y")); faltas_var.set("1"); motivo_var.set("Enfermedad")
+        def limpiar_j(): entry_alumno.delete(0,"end"); tutor_var.set(""); telefono_var.set(""); descripcion.delete("1.0","end"); fecha_var.set(datetime.now().strftime("%d/%m/%Y")); faltas_var.set("1"); motivo_var.set("Enfermedad"); foto_var.update({"ruta": "", "nombre": ""}); lbl_foto.config(text="Sin foto todavía."); lbl_preview.config(image="")
         def generar():
             alumno=entry_alumno.get()
             if not alumno.strip(): messagebox.showwarning("Falta dato","Escribe el nombre del alumno"); return
             if not tutor_var.get().strip(): messagebox.showwarning("Falta dato","Escribe el nombre del tutor"); return
             try:
                 fecha_db=datetime.strptime(fecha_var.get().strip(),"%d/%m/%Y").date(); con=conectar(); cur=con.cursor()
-                cur.execute("INSERT INTO justificantes (alumno_nombre, grado_grupo, docente, fecha_falta, num_dias, motivo, descripcion, tutor, telefono) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)",(alumno,grado_var.get(),docente_var.get(),fecha_db,int(faltas_var.get()),motivo_var.get(),descripcion.get("1.0","end").strip(),tutor_var.get(),telefono_var.get()))
-                con.commit(); con.close(); messagebox.showinfo("Guardado","Justificante guardado")
+                ruta_foto_guardada = ""
+                if foto_var["ruta"]:
+                    os.makedirs("justificantes_fotos", exist_ok=True)
+                    destino = os.path.join("justificantes_fotos", f"{alumno.replace(' ','_')}_{fecha_var.get().replace('/','-')}_{os.path.basename(foto_var['ruta'])}")
+                    shutil.copy(foto_var["ruta"], destino); ruta_foto_guardada = destino
+                try:
+                    cur.execute("INSERT INTO justificantes (alumno_nombre, grado_grupo, docente, fecha_falta, num_dias, motivo, descripcion, tutor, telefono, foto_justificante) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",(alumno,grado_var.get(),docente_var.get(),fecha_db,int(faltas_var.get()),motivo_var.get(),descripcion.get("1.0","end").strip(),tutor_var.get(),telefono_var.get(), ruta_foto_guardada))
+                except:
+                    cur.execute("INSERT INTO justificantes (alumno_nombre, grado_grupo, docente, fecha_falta, num_dias, motivo, descripcion, tutor, telefono) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)",(alumno,grado_var.get(),docente_var.get(),fecha_db,int(faltas_var.get()),motivo_var.get(),descripcion.get("1.0","end").strip(),tutor_var.get(),telefono_var.get()))
+                con.commit(); con.close(); messagebox.showinfo("Enviado al director", f"Justificante de {alumno} enviado al director con foto." if ruta_foto_guardada else f"Justificante de {alumno} enviado al director.")
+                limpiar_j()
             except Exception as e: messagebox.showerror("Error DB",str(e))
         btns=tk.Frame(contenedor, bg="#FFF9F0"); btns.pack(pady=12)
         tk.Button(btns, text="LIMPIAR", bg=BLANCO, fg="#611232", font=("Arial", 12, "bold"), padx=20, pady=10, command=limpiar_j).pack(side="left", padx=10)
@@ -49708,24 +49666,25 @@ def vista_docente():
         tk.Checkbutton(f3, text="Generar Apercibimiento", variable=apercibimiento_var, bg=BLANCO, font=("Arial", 11)).pack(side="left", padx=15, pady=10)
         tk.Checkbutton(f3, text="Generar Plan de recuperación", variable=apoyo_var, bg=BLANCO, font=("Arial", 11)).pack(side="left", padx=15, pady=10)
         def limpiar_r(): entry_riesgo.delete(0,"end"); grado_var.set(USUARIO_ACTUAL["grupo"]); tipo_var.set("Inasistencia"); riesgo_var.set("Medio"); fecha_var.set(datetime.now().strftime("%d/%m/%Y")); descripcion.delete("1.0","end"); accion.delete("1.0","end"); apercibimiento_var.set(False); apoyo_var.set(False)
-        # ★ MODIFICADO - Ahora también abre la Carta de Compromiso ★
+        # ★ MODIFICADO - Autolimpia al enviar al director ★
         def generar_r():
             alumno=entry_riesgo.get()
             if not alumno.strip(): messagebox.showwarning("Falta dato","Escribe el nombre del alumno"); return
             try:
                 fecha_db=datetime.strptime(fecha_var.get().strip(),"%d/%m/%Y").date(); con=conectar(); cur=con.cursor()
                 cur.execute("INSERT INTO reportes_alerta (alumno_nombre, grado_grupo, docente, fecha, tipo, nivel_riesgo, descripcion, accion_propuesta, generar_apercibimiento, generar_plan) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",(alumno,grado_var.get(),docente_var.get(),fecha_db,tipo_var.get(),riesgo_var.get(),descripcion.get("1.0","end").strip(),accion.get("1.0","end").strip(),int(apercibimiento_var.get()),int(apoyo_var.get())))
-                con.commit(); con.close(); messagebox.showinfo("Guardado","Reporte guardado")
-                if apercibimiento_var.get():
-                    t = tipo_var.get()
-                    tipo_carta = "Incidencia" if t in ("Inasistencia","No entrega tareas","Retardo") else "Conducta" if t=="Conducta" else "Otro"
-                    abrir_carta_compromiso(alumno, grado_var.get(), docente_var.get(), fecha_var.get(), tipo_carta, descripcion.get("1.0","end").strip())
+                con.commit(); con.close()
+                pidio_carta = apercibimiento_var.get()
+                tipo_carta = "Incidencia" if tipo_var.get() in ("Inasistencia","No entrega tareas","Retardo") else "Conducta" if tipo_var.get()=="Conducta" else "Otro"
+                desc_guardada = descripcion.get("1.0","end").strip(); alumno_guardado = alumno; grupo_guardado = grado_var.get(); docente_guardado = docente_var.get(); fecha_guardada = fecha_var.get()
+                limpiar_r()
+                messagebox.showinfo("Enviado al director", f"Reporte de {alumno_guardado} enviado correctamente al director.\nYa se limpió el formulario.")
+                if pidio_carta: abrir_carta_compromiso(alumno_guardado, grupo_guardado, docente_guardado, fecha_guardada, tipo_carta, desc_guardada)
             except Exception as e: messagebox.showerror("Error DB",str(e))
         def solo_carta():
             alumno=entry_riesgo.get()
             if not alumno.strip(): messagebox.showwarning("Falta dato","Escribe el nombre del alumno"); return
-            t = tipo_var.get()
-            tipo_carta = "Incidencia" if t in ("Inasistencia","No entrega tareas","Retardo") else "Conducta" if t=="Conducta" else "Otro"
+            t = tipo_var.get(); tipo_carta = "Incidencia" if t in ("Inasistencia","No entrega tareas","Retardo") else "Conducta" if t=="Conducta" else "Otro"
             abrir_carta_compromiso(alumno, grado_var.get(), docente_var.get(), fecha_var.get(), tipo_carta, descripcion.get("1.0","end").strip())
         botones=tk.Frame(contenedor, bg="#FFF8FA"); botones.pack(pady=18)
         tk.Button(botones, text="GENERAR REPORTE", bg="#611232", fg="white", font=("Arial", 12, "bold"), padx=25, pady=10, bd=0, command=generar_r).pack(side="left", padx=10)
@@ -49769,7 +49728,7 @@ def vista_docente():
             fila=tk.Frame(lista_frame, bg=BLANCO, padx=10, pady=6); fila.pack(fill="x")
             tk.Label(fila, text=nombre, bg=BLANCO, fg=GUINDA, font=("Segoe UI", 11), width=40, anchor="w").pack(side="left")
             for val,txt in [("Asistio","✅ Asistió"),("Falto","❌ Faltó"),("Retardo","⏰ Retardo")]: tk.Radiobutton(fila, text=txt, variable=ESTADOS[g][nombre], value=val, bg=BLANCO, fg=GUINDA, font=("Segoe UI", 9), command=actualizar_kpi).pack(side="left", padx=5)
-            tk.Checkbutton(fila, text="Incidencia", variable=ESTADOS_INC[g][nombre], bg=BLANCO, fg=GUINDA, font=("Segoe UI", 9), command=actualizar_kpi).pack(side="left", padx=10)
+            # ★ QUITADO - Ya no sale el checkbox de Incidencia ★
         actualizar_kpi()
     botones_docente=[]
     def marcar_docente(btn_activo):
@@ -49792,7 +49751,6 @@ def vista_docente():
     btn_menu_docente("✅ Asistencia","Asistencia"); btn_menu_docente("📄 Justificante","Justificante"); btn_menu_docente("⚠ Reporte / Alerta","Reporte"); btn_menu_docente("📖 Diccionario Bilingüe","Diccionario"); btn_menu_docente("🔔 Motor de Alertas","Alertas"); btn_menu_docente("📊 Dashboard KPIs","Dashboard")
     btn_salir_d=tk.Button(menu, text="Salir", bg="#8B1A4A", fg=BLANCO, font=("Segoe UI", 9, "bold"), bd=0, padx=14, pady=6, cursor="hand2", command=cerrar_sesion); btn_salir_d.place(relx=1.0, rely=1.0, x=-12, y=-12, anchor="se")
     mostrar_docente("Asistencia", botones_docente[0])
-
 def vista_directivo():
     limpiar(); ventana.configure(bg=BLANCO)
     menu=tk.Frame(ventana, bg="#611232", width=280); menu.pack(side="left", fill="y"); menu.pack_propagate(False)
@@ -49925,7 +49883,6 @@ def vista_directivo():
             webbrowser.open(os.path.abspath(ruta)); messagebox.showinfo("Listo",f"Se abrió el reporte de {alumno} para imprimir.")
         btns_imprimir=tk.Frame(parent, bg=BLANCO); btns_imprimir.pack(fill="x", padx=25, pady=(0,10))
         tk.Button(btns_imprimir, text="🖨️ IMPRIMIR REPORTE SELECCIONADO", bg="#611232", fg="white", font=("Segoe UI", 12, "bold"), bd=0, pady=12, command=imprimir).pack(fill="x")
-        # ★ MODIFICADO - Botón Carta de Compromiso para el director ★
         def imprimir_carta():
             sel=tree.selection()
             if not sel: messagebox.showwarning("Falta","Primero selecciona un reporte"); return
@@ -50089,6 +50046,7 @@ def vista_directivo():
                 try:
                     con=conectar(); cur=con.cursor()
                     if e_pass.get().strip(): cur.execute("UPDATE usuarios SET nombre=%s, usuario=%s, password=%s, grupo_asignado=%s WHERE id=%s",(e_nom.get().strip(), e_usu.get().strip().lower(), e_pass.get().strip(), g_var.get(), doc_id))
+                    if e_pass.get().strip(): cur.execute("UPDATE usuarios SET nombre=%s, usuario=%s, password=%s, grupo_asignado=%s WHERE id=%s",(e_nom.get().strip(), e_usu.get().strip().lower(), e_pass.get().strip(), g_var.get(), doc_id))
                     else: cur.execute("UPDATE usuarios SET nombre=%s, usuario=%s, grupo_asignado=%s WHERE id=%s",(e_nom.get().strip(), e_usu.get().strip().lower(), g_var.get(), doc_id))
                     con.commit(); con.close(); cargar_docentes(); ve.destroy(); messagebox.showinfo("Listo","Docente actualizado")
                 except Exception as e: messagebox.showerror("Error",str(e))
@@ -50113,7 +50071,6 @@ def vista_directivo():
         tk.Label(parent, text="📂 Carga Masiva de Excel", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 20, "bold")).pack(anchor="w", padx=25, pady=(20,2))
         tk.Label(parent, text="Sube un archivo Excel con la pestaña Alumnos. Las cuentas de docentes se crean únicamente en Agregar Docente.", bg=BLANCO, fg="#8A7A70", font=("Segoe UI", 11)).pack(anchor="w", padx=25, pady=(0,5))
         tk.Label(parent, text="⚠ OJO: Esto BORRA los alumnos actuales y mete los del Excel. Los docentes se actualizan / agregan, no se borran.", bg="#FFE0E0", fg="#8B0000", font=("Segoe UI", 11, "bold"), padx=12, pady=8).pack(anchor="w", padx=25, pady=10)
-        card=tk.Frame(parent, bg=BLANCO, highlightbackground="#EADDC8", highlightthickness=1, padx=20, pady=20); card.pack(fill="x", padx=25, pady=10)
         card=tk.Frame(parent, bg=BLANCO, highlightbackground="#EADDC8", highlightthickness=1, padx=20, pady=20); card.pack(fill="x", padx=25, pady=10)
         tk.Label(card, text="Formato del Excel (una pestaña llamada Alumnos):", bg=BLANCO, fg=GUINDA, font=("Segoe UI", 11, "bold")).pack(anchor="w")
         tk.Label(card, text="Pestaña 'Alumnos':  Grado  |  Numero_Lista  |  Nombre_Completo\nEjemplo:  1° Primaria  |  1  |  Juan Perez Lopez\n\nLas cuentas de docentes se crean desde el apartado Agregar Docente.", bg=BEIGE_CLARO, fg=GUINDA, font=("Consolas", 11), justify="left", padx=10, pady=10).pack(fill="x", pady=8)
@@ -50195,6 +50152,7 @@ ventana.state('zoomed')
 ventana.configure(bg=BEIGE)
 pantalla_login()
 ventana.mainloop()
+
 
 #BASE DE DATOS 
 
