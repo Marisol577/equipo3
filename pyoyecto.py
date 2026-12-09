@@ -73,8 +73,8 @@ def cargar_datos_db():
     grados_db = cur.fetchall()
     GRADOS = {}; GRADO_IDS = {}; datos = {}
     for g in grados_db:
-        cur.execute("SELECT id, numero_lista, nombre_completo FROM alumnos WHERE grado_id=%s ORDER BY SUBSTRING_INDEX(SUBSTRING_INDEX(nombre_completo,' ',2),' ',-1) ASC, nombre_completo ASC", (g['id'],))
-        alumnos = cur.fetchall()
+        cur.execute("SELECT id, numero_lista, nombre_completo FROM alumnos WHERE grado_id=%s", (g['id'],))
+        alumnos = sorted(cur.fetchall(), key=lambda a: (a['nombre_completo'].split()[1] if len(a['nombre_completo'].split()) > 1 else a['nombre_completo'], a['nombre_completo']))
         GRADOS[g['nombre']] = [f"{a['numero_lista']} {a['nombre_completo']}" for a in alumnos]
         GRADO_IDS[g['nombre']] = {f"{a['numero_lista']} {a['nombre_completo']}": a['id'] for a in alumnos}
         datos[g['nombre'].split()[0]] = g['total_alumnos']
