@@ -113,104 +113,101 @@ def existe_director():
 
 def crear_director_unico():
     if existe_director():
-        messagebox.showerror("Ya existe un Director", "Ya existe una cuenta de Director en esta computadora.\nNo se puede crear otra.")
+        messagebox.showinfo("Ya existe", "Ya se creó un director, no se puede crear otro.")
         return
 
-    
-    v = tk.Toplevel(ventana)
-    v.title("Crear Director - Solo una vez")
-    v.geometry("520x620")
-    v.configure(bg="#F5E6D3")
-    v.resizable(False, False)
-    v.update_idletasks()
-    x = (v.winfo_screenwidth() // 2) - (520 // 2)
-    y = (v.winfo_screenheight() // 2) - (620 // 2)
-    v.geometry(f"520x620+{x}+{y}")
-    v.transient(ventana)
-    v.grab_set()
+    v = tk.Toplevel()
+    v.title("Crear Cuenta de Director")
+    v.geometry("480x820")
+    v.configure(bg="#F1E3E9")  
 
-    
-    header = tk.Frame(v, bg="#611232", height=110)
+    # Centrar en pantalla
+    v.update_idletasks()
+    x = (v.winfo_screenwidth() // 2) - (480 // 2)
+    y = (v.winfo_screenheight() // 2) - (820 // 2)
+    v.geometry(f"480x820+{x}+{y}")
+
+    # ===== HEADER PERRÓN =====
+    header = tk.Frame(v, bg="#5C0A2E", height=125)
     header.pack(fill="x")
     header.pack_propagate(False)
-    tk.Label(header, text="👑", bg="#611232", fg="white", font=("Segoe UI", 32)).pack(pady=(12, 0))
-    tk.Label(header, text="Crear Cuenta de Director", bg="#611232", fg="white", font=("Segoe UI", 16, "bold")).pack()
-    tk.Label(header, text="Primaria Nezahualcóyotl  •  Alerta Temprana", bg="#611232", fg="#C9A86A", font=("Segoe UI", 9)).pack()
-    tk.Frame(v, bg="#C9A86A", height=4).pack(fill="x")
+    tk.Label(header, text="👑", font=("Arial", 28), bg="#5C0A2E", fg="#FFD700").pack(pady=(10, 0))
+    tk.Label(header, text="CREAR CUENTA DE DIRECTOR", font=("Arial", 15, "bold"), bg="#5C0A2E", fg="white").pack()
+    tk.Label(header, text="SOLO SE PUEDE CREAR UNA VEZ", font=("Arial", 9, "bold"), bg="#5C0A2E", fg="#FFD700").pack()
+    tk.Label(header, text="Después este botón desaparecerá para siempre", font=("Arial", 8), bg="#5C0A2E", fg="#FFD3D3").pack()
 
-    # ===== AVISO =====
-    aviso = tk.Frame(v, bg="#FFE0E0", padx=12, pady=10)
-    aviso.pack(fill="x", padx=20, pady=15)
-    tk.Label(aviso, text="⚠️  SOLO SE PUEDE CREAR UNA SOLA VEZ", bg="#FFE0E0", fg="#8B0000", font=("Segoe UI", 10, "bold")).pack()
-    tk.Label(aviso, text="Después de crear al director, este botón desaparecerá para siempre.", bg="#FFE0E0", fg="#8B0000", font=("Segoe UI", 9)).pack()
+    # ===== FORM =====
+    form = tk.Frame(v, bg="white")
+    form.pack(fill="both", expand=True, padx=22, pady=15)
 
-    
-    card = tk.Frame(v, bg="white", highlightbackground="#EADDC8", highlightthickness=1, padx=25, pady=18)
-    card.pack(fill="x", padx=20)
-
-    def campo(titulo, es_pass=False):
-        tk.Label(card, text=titulo, bg="white", fg="#4E0F27", font=("Segoe UI", 11, "bold"), anchor="w").pack(fill="x", pady=(8, 2))
-        e = tk.Entry(card, font=("Segoe UI", 12), bg="#FFFBF5", bd=0, highlightthickness=2, highlightbackground="#D9C5A0", highlightcolor="#611232", show="•" if es_pass else "")
-        e.pack(fill="x", ipady=9)
+    def campo(texto, es_pass=False):
+        tk.Label(form, text=texto, font=("Arial", 10, "bold"), bg="white", fg="#5C0A2E", anchor="w").pack(fill="x", pady=(10, 2))
+        e = tk.Entry(form, font=("Arial", 12), relief="solid", bd=1, highlightthickness=1, highlightcolor="#5C0A2E")
+        e.pack(fill="x", ipady=8)
+        if es_pass:
+            e.config(show="*")
         return e
 
-    e_nom = campo("👤  Nombre completo:")
-    e_usu = campo("🆔  Usuario  (ej: director.nezahualcoyotl):")
-    e_pass = campo("🔒  Contraseña:", es_pass=True)
-    e_pass2 = campo("🔒  Confirmar contraseña:", es_pass=True)
+    entry_nombre = campo("👤  Nombre Completo:")
+    entry_usuario = campo("🧑  Usuario (ej: Nezahualcoyotl):")
+    entry_pass = campo("🔒  Contraseña:", es_pass=True)
+    entry_confirm = campo("🔒  Confirmar Contraseña:", es_pass=True)
 
-    ver_var = tk.BooleanVar(value=False)
-    def ver():
-        ver_var.set(not ver_var.get())
-        show = "" if ver_var.get() else "•"
-        e_pass.config(show=show)
-        e_pass2.config(show=show)
-        btn_ver.config(text="🙈 Ocultar" if ver_var.get() else "👁️ Mostrar contraseñas")
-    btn_ver = tk.Button(card, text="👁️ Mostrar contraseñas", bg="white", fg="#611232", font=("Segoe UI", 9, "bold"), bd=0, cursor="hand2", command=ver)
-    btn_ver.pack(anchor="e", pady=(6, 0))
+    def mostrar():
+        if entry_pass.cget("show") == "*":
+            entry_pass.config(show="")
+            entry_confirm.config(show="")
+            btn_ver.config(text="🙈 Ocultar")
+        else:
+            entry_pass.config(show="*")
+            entry_confirm.config(show="*")
+            btn_ver.config(text="👁️ Mostrar")
 
-    
-    def guardar_director():
-        nombre = e_nom.get().strip()
-        usuario = e_usu.get().strip().lower()
-        p1 = e_pass.get().strip()
-        p2 = e_pass2.get().strip()
-        if not nombre or not usuario or not p1:
-            messagebox.showwarning("Falta dato", "Llena nombre, usuario y contraseña")
+    btn_ver = tk.Button(form, text="👁️ Mostrar", command=mostrar, bg="#F5E6D3", fg="#5C0A2E", font=("Arial", 9, "bold"), relief="flat", cursor="hand2")
+    btn_ver.pack(anchor="e", pady=6)
+
+    def guardar():
+        nombre = entry_nombre.get().strip()
+        usuario = entry_usuario.get().strip()
+        password = entry_pass.get()
+        confirm = entry_confirm.get()
+
+        if not nombre or not usuario or not password:
+            messagebox.showwarning("Faltan datos", "Llena todos los campos, bro.")
             return
-        if len(p1) < 4:
-            messagebox.showwarning("Muy corta", "La contraseña debe tener mínimo 4 caracteres")
+        if len(password) < 4:
+            messagebox.showwarning("Contraseña", "La contraseña debe tener mínimo 4 caracteres.")
             return
-        if p1 != p2:
-            messagebox.showerror("No coincide", "Las contraseñas no coinciden, revisa bien")
+        if password != confirm:
+            messagebox.showerror("Error", "Las contraseñas no coinciden, bro.")
             return
         if existe_director():
-            messagebox.showerror("Ya existe", "Ya se creó un Director, no se puede crear otro.")
-            v.destroy()
+            messagebox.showinfo("Ya existe", "Ya se creó un director, no se puede crear otro.")
             return
         try:
-            con = conectar(); cur = con.cursor()
-            cur.execute("SELECT id FROM usuarios WHERE usuario=%s", (usuario,))
-            if cur.fetchone():
-                messagebox.showerror("Ya existe", f"El usuario '{usuario}' ya existe.")
-                con.close(); return
-            cur.execute("INSERT INTO usuarios (nombre, usuario, password, rol, grupo_asignado, estado) VALUES (%s,%s,%s,'director','','aprobado')", (nombre, usuario, p1))
-            con.commit(); con.close()
+            con = conectar()
+            cur = con.cursor()
+            cur.execute("INSERT INTO usuarios (nombre, usuario, password, rol, grupo_asignado, estado) VALUES (%s, %s, %s, 'director', NULL, 'aprobado')", (nombre, usuario, password))
+            con.commit()
+            con.close()
+            messagebox.showinfo("¡Listo!", f"Director {nombre} creado correctamente 👑")
             v.destroy()
-            messagebox.showinfo("¡Listo!", f"Director {nombre} creado.\n\nYa puedes entrar con:\nUsuario: {usuario}\n\n⚠️ Ya NO podrás crear otro director en esta computadora.")
             pantalla_login()
         except Exception as e:
             messagebox.showerror("Error DB", str(e))
 
-    btn_crear = tk.Button(v, text="👑  CREAR DIRECTOR", bg="#611232", fg="white", font=("Segoe UI", 13, "bold"), bd=0, pady=14, cursor="hand2", command=guardar_director)
-    btn_crear.pack(fill="x", padx=20, pady=15)
-    btn_crear.bind("<Enter>", lambda e: btn_crear.config(bg="#8B1A4A"))
-    btn_crear.bind("<Leave>", lambda e: btn_crear.config(bg="#611232"))
+    # ===== BOTÓN PERRÓN - AHORA SÍ SE VE =====
+    btn_crear = tk.Button(v, text="👑  CREAR DIRECTOR", command=guardar,
+                          bg="#5C0A2E", fg="white", activebackground="#7A0F3D", activeforeground="white",
+                          font=("Arial", 14, "bold"), height=2, relief="flat", cursor="hand2")
+    btn_crear.pack(fill="x", padx=22, pady=(0, 5))
+    btn_crear.bind("<Enter>", lambda e: btn_crear.config(bg="#7A0F3D"))
+    btn_crear.bind("<Leave>", lambda e: btn_crear.config(bg="#5C0A2E"))
 
-    tk.Button(v, text="Cancelar", bg="#F5E6D3", fg="#611232", font=("Segoe UI", 10, "bold"), bd=0, cursor="hand2", command=v.destroy).pack()
+    tk.Button(v, text="Cancelar", command=v.destroy, bg="#F5E6D3", fg="#5C0A2E", font=("Arial", 10, "bold"), relief="flat", cursor="hand2").pack(fill="x", padx=22, pady=(0, 5))
+    tk.Label(v, text="Solo el director puede crear cuentas de docentes después.", font=("Arial", 8, "italic"), bg="#FFF5F5", fg="#888888").pack(pady=(0, 15))
 
-    tk.Label(v, text="Solo el director puede crear docentes después.", bg="#F5E6D3", fg="#8A7A70", font=("Segoe UI", 8)).pack(pady=(8, 0))
-    e_nom.focus_set()
+    v.bind("<Return>", lambda e: guardar())
     
 def boton_redondeado(parent, texto, color, comando, ancho=200, alto=38, bg_padre="#FDF8F0"):
     sombra = tk.Frame(parent, bg="#D9C5A0", width=ancho, height=alto)
@@ -49633,7 +49630,7 @@ def login():
     except Exception as e: messagebox.showerror("Error DB",f"No conecta a XAMPP: {e}"); return
     if user:
         estado=(user.get('estado') or 'aprobado').strip().lower()
-        if estado!='aprobado': messagebox.showerror("Cuenta no autorizada","Esta cuenta no está autorizada. Comunícate con el director."); return
+        if estado not in ('aprobado', 'activo', 'autorizado'): messagebox.showerror("Cuenta no autorizada","Esta cuenta no está autorizada. Comunícate con el director."); return
         rol=(user.get('rol') or '').strip().lower()
         if rol not in ('director','docente'): messagebox.showerror("Rol no válido","La cuenta no tiene un tipo de usuario autorizado."); return
         USUARIO_ACTUAL["nombre"]=user.get('nombre',user['usuario']); USUARIO_ACTUAL["usuario"]=user['usuario']; USUARIO_ACTUAL["rol"]=rol; USUARIO_ACTUAL["grupo"]=user.get('grupo_asignado') or ""
